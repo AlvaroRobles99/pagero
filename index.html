@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -111,6 +111,13 @@
       facts are still unknown, and publishing invented ones would be worse than
       publishing nothing. src/tests/seo.test.tsx locks both halves of that
       contract in place.
+
+      The business node is typed HealthAndBeautyBusiness rather than the generic
+      LocalBusiness. It is a schema.org subtype, so every consumer still
+      resolves it as a local business, and Google's general structured data
+      guidelines ask for the most specific applicable type. It repeats the
+      telephone that the Person node already publishes, so the business NAP is
+      complete on its own and does not depend on following the @id reference.
     -->
     <script type="application/ld+json">
       {
@@ -129,12 +136,13 @@
             "founder": { "@id": "/#person" }
           },
           {
-            "@type": "LocalBusiness",
+            "@type": "HealthAndBeautyBusiness",
             "@id": "/#localbusiness",
             "name": "Sanarse",
             "description": "Servicios de terapia holística en San Rafael, Mendoza: lectura de tarot, limpiezas energéticas y acompañamiento espiritual, presenciales y a distancia.",
             "url": "/",
             "image": "/images/og-image.png",
+            "telephone": "+54 297 421 6017",
             "address": {
               "@type": "PostalAddress",
               "addressLocality": "San Rafael",

@@ -258,6 +258,8 @@ Tres reglas sostienen esto:
 ### Footer
 - Copyright dinámico con `new Date().getFullYear()`
 - Fondo `--color-deep`
+- Arriba del copyright, un `nav` con las cinco secciones en orden de lectura: `#about`, `#reviews`, `#services`, `#sobre-mi` y `#contact`. Es el **único enlazado interno** de la página: el CTA del Hero sólo apunta a `#about`, así que sin este nav las otras cuatro anclas no las alcanzaba ningún enlace. Las etiquetas usan las palabras del lector («Cómo empezar», «Testimonios», «Servicios», «Sobre mí», «Contacto»), no los ids
+- Los enlaces heredan el color del footer y sólo pasan a `--color-accent` en hover y foco; ambos estados cumplen AA sobre `--color-deep`. El foco visible es un anillo dorado de 2px con `outline-offset`, porque un solo outline no se distingue sobre el fondo profundo
 
 ## SEO + Social
 
@@ -268,13 +270,17 @@ Toda la metadata vive en `index.html`. React nunca la toca, y por eso el contrat
 | Grupo | Etiquetas |
 |---|---|
 | Canonical | `link[rel=canonical]` con `href="https://www.sanarseconro.com/"` |
-| Documento | `lang="es"`, `robots` (`index, follow`), `theme-color` (`#1f0f14`) |
+| Documento | `lang="es-AR"`, `robots` (`index, follow`), `theme-color` (`#1f0f14`) |
 | Open Graph | `og:type=website`, `og:locale=es_AR`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:width=1200`, `og:image:height=630`, `og:image:alt` |
 | Twitter | `twitter:card=summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt` |
 | Iconos | `link[rel=icon]` ICO (`sizes="any"`) + PNG 16×16 y 32×32, `link[rel=apple-touch-icon]` (PNG 180×180) y `link[rel=manifest]` → `site.webmanifest` |
-| Datos estructurados | JSON-LD `@graph` con `Organization` (con `sameAs` → Instagram), `LocalBusiness` (con `address` en San Rafael, Mendoza, y `areaServed` San Rafael / Mendoza / Argentina), `Person` (Rocío Durazno, con `telephone` y `sameAs` → Facebook y TikTok) y `WebSite` (`inLanguage=es-AR`) |
+| Datos estructurados | JSON-LD `@graph` con `Organization` (con `sameAs` → Instagram), `HealthAndBeautyBusiness` —subtipo de `LocalBusiness`, que es el tipo genérico— con `telephone`, `address` en San Rafael, Mendoza y `areaServed` San Rafael / Mendoza / Argentina, `Person` (Rocío Durazno, con `telephone` y `sameAs` → Facebook y TikTok) y `WebSite` (`inLanguage=es-AR`) |
 
-Los textos de `og:*` y del JSON-LD están en español, igual que el resto del contenido del sitio. Las URLs de los nodos son referencias relativas (`/#organization`), y el `@context` es el IRI que exige schema.org.
+Los textos de `og:*` y del JSON-LD están en español, igual que el resto del contenido del sitio. El `@context` es el IRI que exige schema.org.
+
+Los `@id` son **fragmentos relativos a propósito** (`/#organization`): el navegador los resuelve contra el origen del documento, así que un deploy de preview sigue apuntando a su propia copia en lugar de al sitio publicado. Resolverlos contra la base del documento produce exactamente el mismo IRI absoluto que escribirlos a mano, así que absolutizarlos no aporta nada y `seo.test.tsx` falla si alguien lo intenta.
+
+El negocio lleva `telephone` propio además del de `Person`: el SEO local lee nombre, dirección y teléfono del negocio, y no debe depender de seguir la referencia `@id` hasta la persona para encontrarlo.
 
 ### Imagen para compartir
 

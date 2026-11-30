@@ -8,9 +8,17 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: /Un espacio para volver a vos/i })
     ).toBeInTheDocument()
-    expect(screen.getByText('Servicios')).toBeInTheDocument()
-    expect(screen.getByText('Testimonios')).toBeInTheDocument()
-    expect(screen.getByText('Contacto')).toBeInTheDocument()
+    // Scoped to the heading role: the footer nav now repeats these labels as
+    // links, so a plain text query no longer identifies the section itself.
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Servicios' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Testimonios' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Agenda tu turno' })
+    ).toBeInTheDocument()
   })
 
   it('expone un único landmark main, con banner y contentinfo', () => {
