@@ -177,8 +177,8 @@ describe('index.html — document meta', () => {
     expect(linkHref('manifest'), 'link[rel="manifest"] not found').toBe('/site.webmanifest')
   })
 
-  it('keeps the page language set to Spanish', () => {
-    expect(doc.documentElement.getAttribute('lang')).toBe('es')
+  it('declares the regional language tag the JSON-LD already assumes', () => {
+    expect(doc.documentElement.getAttribute('lang')).toBe('es-AR')
   })
 })
 
@@ -291,7 +291,9 @@ describe('index.html — JSON-LD structured data', () => {
     expect(jsonLdRaw, 'script[type="application/ld+json"] not found').toBeTruthy()
     const types = JSON.parse(jsonLdRaw)['@graph'].map((node: JsonLdNode) => node['@type'])
     expect(types).toContain('Organization')
-    expect(types).toContain('LocalBusiness')
+    // HealthAndBeautyBusiness is a schema.org subtype of LocalBusiness, and
+    // Google's structured data guidelines ask for the most specific type.
+    expect(types).toContain('HealthAndBeautyBusiness')
     expect(types).toContain('Person')
     expect(types).toContain('WebSite')
   })
@@ -343,10 +345,25 @@ describe('index.html — no fabricated business data', () => {
     expect(person.telephone.startsWith('+')).toBe(true)
   })
 
+  it('publishes the same telephone on the business node, so its NAP stands alone', () => {
+    expect(jsonLdRaw, 'script[type="application/ld+json"] not found').toBeTruthy()
+    const nodes = JSON.parse(jsonLdRaw)['@graph']
+    const business = nodes.find(
+      (node: JsonLdNode) => node['@type'] === 'HealthAndBeautyBusiness',
+    )
+    // Local search reads name, address and phone off the business itself. It
+    // must not depend on following the @id to the Person node to find it.
+    expect(business.telephone, 'the business node needs its own telephone').toBe(
+      '+54 297 421 6017',
+    )
+  })
+
   it('publishes the confirmed location and service area', () => {
     expect(jsonLdRaw, 'script[type="application/ld+json"] not found').toBeTruthy()
     const nodes = JSON.parse(jsonLdRaw)['@graph']
-    const business = nodes.find((node: JsonLdNode) => node['@type'] === 'LocalBusiness')
+    const business = nodes.find(
+      (node: JsonLdNode) => node['@type'] === 'HealthAndBeautyBusiness',
+    )
     expect(business.address, 'LocalBusiness needs the confirmed address').toEqual({
       '@type': 'PostalAddress',
       addressLocality: 'San Rafael',

@@ -6,9 +6,48 @@
   font-size: 0.85rem;
 }
 
+/*
+ * A quiet row of anchors, not a second navigation bar. The footer's job is to
+ * close the page, so the links sit at the same weight as the copyright and only
+ * gain the gold accent on hover and focus. Wrapping is deliberate: five labels
+ * do not fit one line on a small phone.
+ */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin-bottom: 0.9rem;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.link:hover {
+  color: var(--color-accent);
+  border-bottom-color: currentColor;
+}
+
+/* One visible ring on the deep background; the accent is the only brand colour
+ * that keeps its contrast against --color-deep. */
+.link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 @media (min-width: 768px) {
   .footer {
     padding: 1.5rem;
     font-size: 0.9rem;
+  }
+
+  .nav {
+    gap: 0.5rem 1.5rem;
   }
 }

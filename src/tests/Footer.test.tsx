@@ -12,4 +12,28 @@ describe('Footer', () => {
     render(<Footer />)
     expect(screen.getByText(/Todos los derechos reservados/)).toBeInTheDocument()
   })
+
+  describe('navegación de secciones', () => {
+    it('enlaza las cinco secciones de la página para que ninguna quede huérfana', () => {
+      render(<Footer />)
+      const nav = screen.getByRole('navigation', { name: 'Secciones de la página' })
+      const hrefs = Array.from(nav.querySelectorAll('a')).map((link) =>
+        link.getAttribute('href'),
+      )
+      expect(hrefs).toEqual(['#about', '#reviews', '#services', '#sobre-mi', '#contact'])
+    })
+
+    it('etiqueta cada enlace con texto visible, no con el id de la sección', () => {
+      render(<Footer />)
+      const nav = screen.getByRole('navigation', { name: 'Secciones de la página' })
+      const labels = Array.from(nav.querySelectorAll('a')).map((link) => link.textContent)
+      expect(labels).toEqual([
+        'Cómo empezar',
+        'Testimonios',
+        'Servicios',
+        'Sobre mí',
+        'Contacto',
+      ])
+    })
+  })
 })
