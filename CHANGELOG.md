@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/AlvaroRobles99/pagero/compare/v1.1.0...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* **seo:** strengthen business structured data and link every section ([ce0cd1c](https://github.com/AlvaroRobles99/pagero/commit/ce0cd1cb05a06f05c1eeeb239d4f2af553326c82))
+* **seo:** strengthen business structured data and link every section ([8c4fc1b](https://github.com/AlvaroRobles99/pagero/commit/8c4fc1b588bb04d8d0f44671d13fbb1e4f111766))
+
 ## [1.1.0](https://github.com/AlvaroRobles99/pagero/compare/v1.0.0...v1.1.0) (2026-11-26)
 
 
