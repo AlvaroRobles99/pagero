@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/AlvaroRobles99/pagero/compare/v1.2.0...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* **hero:** name the offer in the h1 instead of the brand ([7388662](https://github.com/AlvaroRobles99/pagero/commit/7388662514caa058e6d5a6aad27e9a5b25c41eb7))
+* **hero:** name the offer in the h1 instead of the brand ([22e0238](https://github.com/AlvaroRobles99/pagero/commit/22e02386a1af41276f89fa95cade3f395a06884a))
+
 ## [1.2.0](https://github.com/AlvaroRobles99/pagero/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 
