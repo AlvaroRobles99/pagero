@@ -11,22 +11,27 @@ const getPanels = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLImageElement>('[aria-hidden="true"] img'))
 
 describe('Hero', () => {
-  it('renderiza el título principal', () => {
+  it('el h1 nombra la oferta, no la marca', () => {
+    // The brand alone said nothing to a stranger and gave the crawler no
+    // service keywords; the brand keeps its weight as a wordmark above.
     render(<Hero />)
     const heading = screen.getByRole('heading', { level: 1 })
-    expect(heading).toHaveTextContent('Sanarse')
-    expect(heading).toHaveTextContent('Terapeuta holística')
+    expect(heading).toHaveTextContent('Limpiezas energéticas, tarot y abrecaminos')
   })
 
-  it('renderiza el subtítulo dentro del h1', () => {
+  it('expone un solo h1 y la marca se lee sin competir con él', () => {
     render(<Hero />)
-    expect(screen.getByText('Terapeuta holística')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    const brand = screen.getByText('Sanarse')
+    expect(brand.tagName).toBe('P')
   })
 
   it('renderiza la tagline con el nombre', () => {
+    // "tarot, limpiezas energéticas" moved into the h1, so the tagline keeps the
+    // person and the manner instead of repeating the offer.
     render(<Hero />)
     expect(
-      screen.getByText('Rocío Durazno — tarot, limpiezas energéticas y escucha sin juicio'),
+      screen.getByText('Rocío Durazno — terapeuta holística y escucha sin juicio'),
     ).toBeInTheDocument()
   })
 
