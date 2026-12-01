@@ -56,9 +56,11 @@ pageRo/
 ├── scripts/
 │   ├── generate-og.ts          ← Genera la imagen OG (SVG en memoria → PNG con resvg)
 │   ├── inline-css.ts           ← Plugin de build: mete la hoja de estilos en el HTML y no la emite como archivo
+│   ├── prerender.ts            ← Paso post-build: renderiza la app en Node y escribe el markup dentro de `#root`
 │   └── fonts/                  ← TTFs de marca, usados solo por el generador OG
 ├── src/
-│   ├── main.tsx                ← Entry point de React
+│   ├── main.tsx                ← Entry point de React: hidrata el markup prerenderizado, o monta desde cero si el contenedor está vacío
+│   ├── entry-server.tsx        ← Entry del servidor: `render()` devuelve `renderToString(<App />)` para el prerender
 │   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Bio → Contacto, con divisores Lotus; después el footer
 │   ├── App.module.css          ← Estilos de layout compartidos (.section, .container, h2)
 │   ├── index.css               ← CSS reset + variables globales (colores, fuentes, prefers-reduced-motion) + los `@font-face` self-hosted
@@ -100,6 +102,8 @@ pageRo/
 │       ├── deploy.test.tsx      ← Guard de `vercel.json`: qué se cachea immutable y qué no
 │       ├── lcp.test.tsx         ← Guard del LCP: el preload de imagen coincide con `LCP_PHOTO` y no lleva `crossorigin`
 │       ├── inline-css.test.ts   ← Guard del CSS inline: el `<link>` se reemplaza por `<style>` y el plugin sigue enchufado en Vite
+│       ├── prerender.test.ts    ← Guard del prerender: el markup entra en `#root`, los preloads hoisteados se reconcilian y el build lo corre
+│       ├── hydration.test.tsx   ← Guard de la hidratación: React adopta el markup del servidor sin errores recuperables
 │       └── copy.test.tsx        ← Guard de la regla de copy: sin la palabra «trabajo»
 ├── .github/
 │   └── workflows/
@@ -117,6 +121,7 @@ pageRo/
 ├── tsconfig.node.json           ← Proyecto TS del tooling (`scripts/` + configs de Vite, Bun/Node)
 ├── index.html                   ← Documento único: entry de Vite y toda la metadata SEO (ver "SEO + Social")
 ├── vite.config.ts               ← Vite + React + el plugin de CSS inline (ver "Caché y entrega")
+├── vite.ssr.config.ts           ← Vite del entry de servidor: sin `publicDir`, salida en `.prerender/` (ver "Prerender")
 ├── opencode.json                ← Overlay local de opencode, **no versionado** (`.gitignore`): solo `instructions` (AGENTS.md + esta documentación). Agentes, modelos y MCP viven en la config global de la máquina
 ├── vercel.json                  ← Headers de caché `immutable` para `/assets` y `/fonts` (ver "Caché y entrega")
 ├── AGENTS.md                    ← Instrucciones para agentes de opencode
@@ -376,7 +381,8 @@ la app, no una dependencia que se publique.
 
 Los tres son gate real, y cada uno dice qué cubre: la app, los `.ts` de `src/data/` y los `.tsx` de
 componentes junto con `App.tsx` y `src/main.tsx`; los tests, `src/tests` más los módulos de la app que
-importan; y el tooling, `vite.config.ts`, `vitest.config.ts` y los dos scripts de `scripts/`.
+importan; y el tooling, `vite.config.ts`, `vite.ssr.config.ts`, `vitest.config.ts` y los tres scripts de
+`scripts/`.
 
 La primera capa migrada fue `src/data/`: exporta las interfaces `Service`, `Review` y `SocialLink`,
 y `whatsappLink(message?: string): string`. Después se sumaron todos los componentes. Los que tienen
@@ -458,6 +464,42 @@ Para evitarlo, crea un fine-grained PAT con acceso al repo y permisos `Contents:
 También hay que habilitar **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** para que el PR se pueda abrir.
 
 > release-please no toca `bun.lock`: la versión de la app no vive en el lockfile, así que `bun install --frozen-lockfile` sigue funcionando en el PR de release.
+
+## Prerender
+
+El sitio es una sola ruta renderizada en el cliente, así que el build publicaba `<div id="root"></div>` y nada más: un crawler que no ejecuta JavaScript no veía contenido, y la primera pintura esperaba al bundle. El build ahora renderiza la app en Node y escribe ese markup dentro de `#root`.
+
+### Las tres etapas
+
+`bun run build` encadena tres pasos, y el orden importa:
+
+1. `vite build` — el bundle del cliente. Deja `dist/index.html` con la hoja de estilos ya inline (ver "El CSS viaja dentro del HTML").
+2. `vite build --config vite.ssr.config.ts` — compila `src/entry-server.tsx` a `.prerender/entry-server.mjs`. Esa config no tiene `publicDir`, para no copiar `public/` entero a un directorio intermedio.
+3. `bun run scripts/prerender.ts` — importa el bundle del paso 2, llama a `render()` y escribe el markup en `dist/index.html`.
+
+### Cero dependencias nuevas
+
+Se probó el camino de los plugins de terceros y se descartó: `react-snap` arrastra Puppeteer, y los plugins de prerender no garantizan soporte de Vite 8, que es muy reciente. El paso propio usa solo lo que ya estaba instalado — el build SSR de Vite y `react-dom/server` — y queda auditable, igual que `scripts/inline-css.ts`.
+
+### React 19 hoistea sus propios preloads
+
+React emite un `link[rel=preload][as=image]` por cada `<img>` que **no** sea `loading="lazy"`, y lo pone delante del markup. En esta página solo la foto central del Hero es eager, así que la salida del servidor trae exactamente un link: el mismo que `index.html` ya declara a mano.
+
+Dejarlo ahí rompería la hidratación: en el cliente esos recursos van al `<head>`, así que dentro de `#root` React vería un nodo que no esperaba y re-renderizaría el árbol entero — justo lo que el prerender existe para evitar. `scripts/prerender.ts` separa los recursos hoisteados del markup, los deduplica contra lo que el documento ya declara y, si sobra alguno, lo ubica antes de `</head>`.
+
+### La hidratación es el contrato
+
+`src/main.tsx` llama a `hydrateRoot` cuando el contenedor ya tiene hijos, y a `createRoot` cuando está vacío — que es el caso de `bun run dev`. Los nombres de clase de CSS Modules coinciden entre los dos builds porque el hash sale de la ruta del archivo, no del modo de build, así que React puede adoptar el markup sin recalcular nada.
+
+`src/tests/hydration.test.tsx` renderiza la app con `renderToString`, la hidrata en jsdom y falla si React reporta un error recuperable o un aviso de mismatch. El guard tiene dientes: se verificó provocando un mismatch deliberado, que produce exactamente un error recuperable.
+
+### Falla ruidosa, nunca silenciosa
+
+Si el render viene vacío, si el placeholder de `#root` no está o aparece dos veces, o si el bundle del servidor no exporta `render()`, el script tira y el build falla. Un prerender que publicara el shell vacío con el build en verde sería peor que no tener prerender.
+
+### Diferencia conocida: la edad del copy de Bio
+
+`ageOn()` y `yearsOfPracticeOn()` se calculan con `new Date()`. El markup prerenderizado los congela en la fecha del build, así que si el sitio no se redespliega el día del cumpleaños, el servidor queda un año atrás y React re-renderiza esa rama con un aviso. Como `main` despliega en cada merge, es un caso teórico: se documenta en vez de mover el cálculo al cliente y perder la ventaja del prerender.
 
 ## Caché y entrega
 

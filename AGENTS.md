@@ -13,7 +13,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 ## Commands
 
 - `bun run dev` — start Vite dev server
-- `bun run build` — production build
+- `bun run build` — production build: client, then the server entry, then the prerender step that writes the markup into `dist/index.html`
 - `bun run preview` — preview production build
 - `bun run test` — run all tests (Vitest)
 - `bun run test:watch` — run tests in watch mode
@@ -26,8 +26,10 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 |---|---|
 | `docs/project.md` | Full project documentation |
 | `index.html` | Vite entry HTML |
-| `vite.config.ts` | Vite config |
-| `src/main.tsx` | React entry point |
+| `vite.config.ts` | Vite config (client build: React + the inline-CSS plugin) |
+| `vite.ssr.config.ts` | Vite config for the server entry only: no `publicDir`, output in `.prerender/` |
+| `src/main.tsx` | React entry point — hydrates the prerendered markup, or mounts fresh when the container is empty |
+| `src/entry-server.tsx` | Server entry: `render()` returns `renderToString(<App />)` for the prerender step |
 | `src/App.tsx` | Layout — Hero, then About → Reviews → Services → Bio → Contact |
 | `src/index.css` | Global reset + CSS variables + the self-hosted `@font-face` blocks |
 | `src/shared.module.css` | Shared styles (btn-primary) |
@@ -43,9 +45,10 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/data/about.ts` | Fechas personales (cumpleaños y año de inicio) + `ageOn()` / `yearsOfPracticeOn()` para el copy de Bio |
 | `src/data/contact.ts` | WhatsApp number constants + `whatsappLink()` helper (single source of truth) |
 | `src/data/hero.ts` | `HERO_PHOTOS` (the hero tríptico) + `LCP_PHOTO`, the frame the `index.html` image preload must name |
-| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload and `inline-css.test.ts` for the inlined stylesheet |
+| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet, `prerender.test.ts` for the build step and `hydration.test.tsx` for the client adopting the prerendered markup |
 | `scripts/generate-og.ts` | Builds the 1200×630 share image (inline SVG → PNG via resvg) |
 | `scripts/inline-css.ts` | Vite build plugin: inlines the single stylesheet into the HTML `<style>` and stops emitting the file, so the CSS is not a render-blocking request |
+| `scripts/prerender.ts` | Post-build step: renders the app in Node, puts the markup inside `#root` and reconciles React's hoisted preloads with the ones `index.html` declares. Throws instead of shipping an empty shell |
 | `scripts/fonts/` | Brand TTFs, used only by the OG generator |
 | `public/fonts/` | Self-hosted brand fonts, WOFF2 variable + latin subset (`cormorant-garamond-latin.woff2`, `cormorant-garamond-italic-latin.woff2`, `figtree-latin.woff2`) |
 | `public/images/` | Static assets (`agenda-cuarzos.webp`, `logo.png`, the three hero photographs, `rocio-tarot.webp` for the bio card, generated `og-image.png`) |
@@ -71,7 +74,8 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 - `public/robots.txt` and `public/sitemap.xml` are the crawl contract — one allow-all rule and the single canonical URL — and the same suite fails if either drifts from `SITE_ORIGIN`.
 - Local SEO: the `<title>` and descriptions pair the services with «San Rafael, Mendoza», the HealthAndBeautyBusiness JSON-LD publishes `telephone`, `address` and `areaServed`, and Contact declares the modality (presencial + a distancia). The hero stays city-free by design.
 - `og-image.png` is generated, not hand-drawn. Change `scripts/generate-og.ts`, then run `bun run generate:og`.
-- The LCP photograph is preloaded from `index.html` (`<link rel="preload" as="image">`). This is a client-rendered SPA, so the `<img>` does not exist until the bundle runs; `fetchpriority` alone is too late and Lighthouse reports the request as undiscoverable. Two rules: the preload carries **no** `crossorigin` (an image preload with it forces a second download), and its `href` must match `LCP_PHOTO.src` from `src/data/hero.ts`. `src/tests/lcp.test.tsx` fails if either drifts.
+- The LCP photograph is preloaded from `index.html` (`<link rel="preload" as="image">`). Before the prerender step existed this was the only way the browser could start fetching it: the page was a client-rendered SPA, so the `<img>` did not exist until the bundle ran and Lighthouse reported the request as undiscoverable. Now the `<img>` ships in the HTML too, but the head preload is still earlier in document order, so it stays. Two rules: the preload carries **no** `crossorigin` (an image preload with it forces a second download), and its `href` must match `LCP_PHOTO.src` from `src/data/hero.ts`. `src/tests/lcp.test.tsx` fails if either drifts.
+- React 19 emits its own `link[rel=preload][as=image]` for every `<img>` that is not `loading="lazy"`. Only the centre hero frame is eager, so the server render produces exactly one — the same one `index.html` already declares. `scripts/prerender.ts` moves hoisted resources to `<head>` and drops the duplicate; leaving it in place would put a `<link>` inside `#root` and break hydration, which `src/tests/hydration.test.tsx` catches.
 
 ## MCP
 
