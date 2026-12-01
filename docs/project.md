@@ -175,7 +175,11 @@ Tres reglas sostienen esto:
 - Dos detalles rompen ese preload si cambian: **no lleva `crossorigin`** (a diferencia de las fuentes, que sí lo necesitan; en una imagen cambiaría el modo de la request y el `<img>` la bajaría de nuevo), y su `href` tiene que ser **idéntico** al `src`. El array de fotos vive en `src/data/hero.ts` justamente para que haya una sola fuente de verdad, y `src/tests/lcp.test.tsx` falla si el preload se despega de la foto marcada `priority: true`.
 - Overlay de marca obligatorio, no decorativo: las fotos de playa tienen el cielo quemado y la de las cartas es de clave media. Un `linear-gradient` vertical oscurece arriba y abajo, y un `radial-gradient` evita que el centro se aplane
 - `object-position: 44%` en la foto central para que las dos cartas entren en la columna, que recorta el ancho
-- El `h1` dice «Sanarse» y, debajo, «Terapeuta holística»: la ciudad no va en el hero, vive en el `<title>`, las descripciones, el JSON-LD y la sección de Contacto. La tagline nombra a Rocío y la práctica, y cierra el botón CTA
+- El `h1` dice **«Limpiezas energéticas, tarot y abrecaminos»**: nombra la oferta, que es lo que un visitante que no conoce la marca necesita y lo que un crawler lee como tema de la página. **«Sanarse» sigue en el hero, como wordmark** en versalitas doradas arriba del encabezado: conserva su peso visual sin ocupar el único `h1`. Antes el `h1` era la marca sola. La ciudad sigue sin ir en el hero: vive en el `<title>`, las descripciones, el JSON-LD y la sección de Contacto
+- **«abrecaminos» va en una palabra**, y con ella se desambigua: en la lista, «y abre caminos» se lee como verbo. Los tres testimonios de `src/data/reviews.ts` escriben «abre caminos» y se quedan así, porque son citas textuales de clientas
+- **La escala del `h1` es otra a propósito:** `clamp(1.9rem, 5.5vw, 3.1rem)` con `max-width: 16em` y `text-wrap: balance`. La frase tiene 42 caracteres y los pone en dos líneas; el `clamp(2.8rem, 12vw, 5rem)` anterior estaba calculado para una palabra de siete letras y se comía el viewport
+- La tagline cierra con el nombre y el modo —«Rocío Durazno — terapeuta holística y escucha sin juicio»— porque la enumeración de servicios se mudó al `h1` y repetirla era decir lo mismo dos veces en la misma pantalla
+- **La oferta se dice una sola vez en toda la página.** Antes la misma frase era también el eyebrow de Services (`Services.tsx`); se quitó. `App.test.tsx` falla si vuelve a aparecer dos veces
 - Animación `fadeInUp` en el contenido al cargar
 - **Sin logo:** el logo flotaba sobre las caras y competía con ellas; ahora firma la sección de Contacto (ver abajo)
 
@@ -209,7 +213,7 @@ Tres reglas sostienen esto:
 - Texto "Ver cómo es →" al pie de cada card, siempre en `--color-primary-deep` (6.10:1 sobre el fondo de la card, AA); el subrayado aparece en hover desktop
 - Al hacer clic abre `ServiceModal` con el texto completo del servicio
 - Animación stagger via `IntersectionObserver` (delay `index × 120ms`), que se limpia a `0ms` al terminar la entrada: el hover arranca igual en las ocho cards
-- Sobre el `h2` va una etiqueta chica con «Tarot, limpiezas energéticas y abre caminos», el mismo patrón de eyebrow que About y Contacto: es texto de cuerpo, no un segundo encabezado compitiendo con el `h2`
+- **Sin eyebrow.** Hasta hace poco llevaba la etiqueta chica «Tarot, limpiezas energéticas y abre caminos» sobre el `h2`; esa frase es ahora el `h1` del Hero, y decirla dos veces en la misma página se leía como un descuido. La sección abre directo con el `h2` y su regla dorada
 
 ### ServiceModal
 - Portal a `document.body` para superponerse a toda la página

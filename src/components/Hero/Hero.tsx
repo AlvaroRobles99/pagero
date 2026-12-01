@@ -5,8 +5,8 @@ import { HERO_PHOTOS } from '../../data/hero'
 export default function Hero() {
   return (
     <header className={styles.hero}>
-      {/* Decorative: the h1 and the subtitle already name the person and the
-          practice, so the frames carry mood, not information. */}
+      {/* Decorative: the wordmark, the h1 and the tagline already name the brand,
+          the practice and the person, so the frames carry mood, not information. */}
       <div className={styles.backdrop} aria-hidden="true">
         {HERO_PHOTOS.map((photo) => (
           <figure key={photo.src} className={`${styles.panel} ${styles[photo.panel]}`}>
@@ -24,12 +24,10 @@ export default function Hero() {
       </div>
       <div className={styles.overlay} />
       <div className={styles.heroContent}>
-        <h1 className={styles.title}>
-          Sanarse{' '}
-          <span className={styles.subtitle}>Terapeuta holística</span>
-        </h1>
+        <p className={styles.wordmark}>Sanarse</p>
+        <h1 className={styles.title}>Limpiezas energéticas, tarot y abrecaminos</h1>
         <p className={styles.tagline}>
-          Rocío Durazno — tarot, limpiezas energéticas y escucha sin juicio
+          Rocío Durazno — terapeuta holística y escucha sin juicio
         </p>
         <a href="#about" className={shared.btnPrimary}>
           Comenzar

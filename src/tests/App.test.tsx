@@ -21,6 +21,14 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
+  it('nombra la oferta una sola vez: el h1 del hero es su único lugar', () => {
+    // It used to live in the Services eyebrow too. Two identical sentences on a
+    // one-page site read as a mistake, so the h1 keeps it and the section relies
+    // on its h2.
+    render(<App />)
+    expect(screen.getAllByText('Limpiezas energéticas, tarot y abrecaminos')).toHaveLength(1)
+  })
+
   it('expone un único landmark main, con banner y contentinfo', () => {
     render(<App />)
     expect(screen.getAllByRole('main')).toHaveLength(1)
