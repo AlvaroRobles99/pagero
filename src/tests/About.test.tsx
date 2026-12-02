@@ -1,6 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { track } from '@vercel/analytics'
 import About from '../components/About/About'
-import { whatsappLink } from '../data/contact'
+import { WHATSAPP_MESSAGE_ABOUT, whatsappLink } from '../data/contact'
+
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 describe('About', () => {
   it('renderiza el título principal', () => {
@@ -42,8 +45,24 @@ describe('About', () => {
   it('el CTA tiene el href correcto de WhatsApp', () => {
     render(<About />)
     const cta = screen.getByRole('link', { name: /Agendar una Sesión/i })
-    expect(cta).toHaveAttribute('href', whatsappLink())
+    expect(cta).toHaveAttribute('href', whatsappLink(WHATSAPP_MESSAGE_ABOUT))
     expect(cta).toHaveAttribute('target', '_blank')
     expect(cta).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('precarga un mensaje para que el chat no abra vacío', () => {
+    render(<About />)
+    const cta = screen.getByRole('link', { name: /Agendar una Sesión/i })
+    const href = cta.getAttribute('href') ?? ''
+
+    expect(new URL(href).searchParams.get('text')).toBe(WHATSAPP_MESSAGE_ABOUT)
+  })
+
+  it('registra el click junto con su fuente', () => {
+    render(<About />)
+
+    fireEvent.click(screen.getByRole('link', { name: /Agendar una Sesión/i }))
+
+    expect(track).toHaveBeenCalledWith('whatsapp_click', { source: 'about' })
   })
 })

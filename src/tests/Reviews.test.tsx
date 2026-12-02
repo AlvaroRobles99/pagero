@@ -13,6 +13,18 @@ function reviewAt(index: number) {
   return review
 }
 
+/**
+ * Un deslizamiento horizontal sobre el carrusel.
+ *
+ * The arrows are hidden on mobile, so the gesture is the only way a phone
+ * visitor can browse the twelve testimonials. These helpers fire the same
+ * pointer events a finger produces.
+ */
+function swipe(target: HTMLElement, fromX: number, toX: number) {
+  fireEvent.pointerDown(target, { clientX: fromX, clientY: 200, pointerType: 'touch' })
+  fireEvent.pointerUp(target, { clientX: toX, clientY: 200, pointerType: 'touch' })
+}
+
 describe('Reviews', () => {
   it('renderiza el título', () => {
     render(<Reviews />)
@@ -73,6 +85,46 @@ describe('Reviews', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
     expect(link.getAttribute('rel')).toContain('noreferrer')
+  })
+
+  it('avanza al deslizar hacia la izquierda', () => {
+    const { container } = render(<Reviews />)
+    const carousel = screen.getByRole('region', { name: 'Testimonios de clientas' })
+
+    swipe(carousel, 240, 120)
+
+    expect(getActiveSlide(container)).toHaveTextContent(reviewAt(1 % reviews.length).text)
+  })
+
+  it('retrocede al deslizar hacia la derecha', () => {
+    const { container } = render(<Reviews />)
+    const carousel = screen.getByRole('region', { name: 'Testimonios de clientas' })
+
+    // From the first testimonial, going back wraps to the last one.
+    swipe(carousel, 120, 240)
+
+    expect(getActiveSlide(container)).toHaveTextContent(
+      reviewAt(reviews.length - 1).text,
+    )
+  })
+
+  it('ignora un deslizamiento corto, para no cambiar de testimonio al tocar', () => {
+    const { container } = render(<Reviews />)
+    const carousel = screen.getByRole('region', { name: 'Testimonios de clientas' })
+
+    swipe(carousel, 200, 180)
+
+    expect(getActiveSlide(container)).toHaveTextContent(reviewAt(0).text)
+  })
+
+  it('ignora un gesto predominantemente vertical, que es un scroll', () => {
+    const { container } = render(<Reviews />)
+    const carousel = screen.getByRole('region', { name: 'Testimonios de clientas' })
+
+    fireEvent.pointerDown(carousel, { clientX: 200, clientY: 80, pointerType: 'touch' })
+    fireEvent.pointerUp(carousel, { clientX: 160, clientY: 320, pointerType: 'touch' })
+
+    expect(getActiveSlide(container)).toHaveTextContent(reviewAt(0).text)
   })
 
   it('no duplica el auto-avance cuando se reanuda dos veces', () => {

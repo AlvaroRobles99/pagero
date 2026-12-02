@@ -1,6 +1,7 @@
 import styles from './Hero.module.css'
 import shared from '../../shared.module.css'
 import { HERO_PHOTOS } from '../../data/hero'
+import { trackHeroCtaClick } from '../../lib/analytics'
 
 export default function Hero() {
   return (
@@ -29,7 +30,7 @@ export default function Hero() {
         <p className={styles.tagline}>
           Rocío Durazno — terapeuta holística y escucha sin juicio
         </p>
-        <a href="#about" className={shared.btnPrimary}>
+        <a href="#about" className={shared.btnPrimary} onClick={trackHeroCtaClick}>
           Comenzar
         </a>
       </div>

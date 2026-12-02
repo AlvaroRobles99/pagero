@@ -36,14 +36,15 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/components/About/` | About section: how the process starts + module CSS |
 | `src/components/Bio/` | Horizontal bio card with Rocío's portrait and story + module CSS |
 | `src/components/Services/` | Services cards + the keyword eyebrow above the `h2` + module CSS |
-| `src/components/Reviews/` | Reviews section + module CSS |
+| `src/components/Reviews/` | Reviews carousel: arrows on desktop, swipe on touch, auto-advance + module CSS |
 | `src/components/Contact/` | Contact section: invitation, location/modality line, WhatsApp CTA, social links + module CSS |
 | `src/components/Footer/` | Footer with the section nav, year + module CSS |
 | `src/components/WhatsAppFab/` | Fixed WhatsApp button pinned to the viewport corner + module CSS |
 | `src/data/about.ts` | Fechas personales (cumpleaños y año de inicio) + `ageOn()` / `yearsOfPracticeOn()` para el copy de Bio |
-| `src/data/contact.ts` | WhatsApp number constants + `whatsappLink()` helper (single source of truth) |
+| `src/data/contact.ts` | WhatsApp number constants, the prefilled first messages and the `whatsappLink()` helper (single source of truth) |
 | `src/data/hero.ts` | `HERO_PHOTOS` (the hero tríptico) + `LCP_PHOTO`, the frame the `index.html` image preload must name |
-| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload and `inline-css.test.ts` for the inlined stylesheet |
+| `src/lib/analytics.ts` | Custom conversion events: `trackWhatsAppClick()` names which CTA opened WhatsApp, `trackHeroCtaClick()` watches the hero's scroll CTA |
+| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload and `inline-css.test.ts` for the inlined stylesheet |
 | `scripts/generate-og.ts` | Builds the 1200×630 share image (inline SVG → PNG via resvg) |
 | `scripts/inline-css.ts` | Vite build plugin: inlines the single stylesheet into the HTML `<style>` and stops emitting the file, so the CSS is not a render-blocking request |
 | `scripts/fonts/` | Brand TTFs, used only by the OG generator |
@@ -102,7 +103,9 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 
 ## WhatsApp number
 
-- `src/data/contact.ts` is the **single source of truth**. `Hero.tsx`, `Contact.tsx` and `ServiceModal.tsx` all build their href with `whatsappLink()`. Never hardcode the number anywhere else.
+- `src/data/contact.ts` is the **single source of truth**. `About.tsx`, `Contact.tsx`, `ServiceModal.tsx` and `WhatsAppFab.tsx` all build their href with `whatsappLink()`; `Hero.tsx` is the one CTA that scrolls instead of opening WhatsApp. Never hardcode the number anywhere else.
+- **Every WhatsApp CTA prefills its first message.** An empty chat makes the visitor invent the opening line right at the moment of converting, so `WHATSAPP_MESSAGE_ABOUT`, `WHATSAPP_MESSAGE_CONTACT` and `WHATSAPP_MESSAGE_FAB` live in `src/data/contact.ts`; `ServiceModal` builds its own with the service title. Each one names the section it came from, so Rocío can tell what prompted the contact. Do not call `whatsappLink()` bare from a CTA.
+- Prefilled messages follow the copy rules: no emojis, and never the word «trabajo» or its derivatives.
 - The same number has three correct forms. Using the wrong one breaks the CTA:
 
 | Destination | Form | Why |

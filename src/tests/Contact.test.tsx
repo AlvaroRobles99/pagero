@@ -1,7 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { track } from '@vercel/analytics'
 import Contact from '../components/Contact/Contact'
-import { WHATSAPP_NUMBER } from '../data/contact'
+import { WHATSAPP_MESSAGE_CONTACT, whatsappLink } from '../data/contact'
 import { SOCIAL_LINKS } from '../data/social'
+
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 describe('Contact', () => {
   it('renderiza la etiqueta "Contacto"', () => {
@@ -25,15 +28,26 @@ describe('Contact', () => {
     render(<Contact />)
     const btn = screen.getByText(/Escribir por WhatsApp/)
     expect(btn).toBeInTheDocument()
-    expect(btn.closest('a')).toHaveAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}`)
+    expect(btn.closest('a')).toHaveAttribute('href', whatsappLink(WHATSAPP_MESSAGE_CONTACT))
   })
 
-  it('renderiza un href de wa.me solo con dígitos', () => {
+  it('arma un href de wa.me sólido, con el mensaje precargado', () => {
     render(<Contact />)
     const link = screen.getByText(/Escribir por WhatsApp/).closest('a')
     if (!link) throw new Error('The WhatsApp CTA is not wrapped in a link')
-    const href = link.getAttribute('href')
-    expect(href).toMatch(/^https:\/\/wa\.me\/\d+$/)
+    const href = link.getAttribute('href') ?? ''
+
+    // The base stays digits only; the message travels after `?text=`.
+    expect(href).toMatch(/^https:\/\/wa\.me\/\d+(\?text=.*)?$/)
+    expect(new URL(href).searchParams.get('text')).toBe(WHATSAPP_MESSAGE_CONTACT)
+  })
+
+  it('registra el click junto con su fuente', () => {
+    render(<Contact />)
+
+    fireEvent.click(screen.getByText(/Escribir por WhatsApp/))
+
+    expect(track).toHaveBeenCalledWith('whatsapp_click', { source: 'contact' })
   })
 
   describe('bloque "Ver mi contenido"', () => {

@@ -1,7 +1,8 @@
 import appStyles from '../../App.module.css'
 import styles from './About.module.css'
 import sharedStyles from '../../shared.module.css'
-import { whatsappLink } from '../../data/contact'
+import { whatsappLink, WHATSAPP_MESSAGE_ABOUT } from '../../data/contact'
+import { trackWhatsAppClick } from '../../lib/analytics'
 import Lotus from '../Lotus/Lotus'
 
 export default function About() {
@@ -53,10 +54,11 @@ export default function About() {
         <div className={styles.ctaArea}>
           <p className={styles.ctaLine}>Escribime por WhatsApp y vemos qué necesitás.</p>
           <a
-            href={whatsappLink()}
+            href={whatsappLink(WHATSAPP_MESSAGE_ABOUT)}
             target="_blank"
             rel="noopener noreferrer"
             className={sharedStyles.btnPrimary}
+            onClick={() => trackWhatsAppClick('about')}
           >
             Agendar una sesión
           </a>
