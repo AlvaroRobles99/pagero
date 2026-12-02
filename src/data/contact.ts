@@ -23,6 +23,24 @@ export const WHATSAPP_NUMBER = '542974216017'
 export const WHATSAPP_DISPLAY = '+54 297 421 6017'
 
 /**
+ * Prefilled first message for every WhatsApp entry point.
+ *
+ * An empty chat forces the visitor to invent the opening line, which is friction
+ * exactly at the moment of converting. Each message also names the section it
+ * came from, so Rocío can tell what prompted the contact.
+ *
+ * Copy rules: no emojis, and never the word "trabajo" or its derivatives.
+ */
+export const WHATSAPP_MESSAGE_ABOUT =
+  'Hola Rocío, te escribo desde la web. Quisiera saber cómo empezar el proceso.'
+
+export const WHATSAPP_MESSAGE_CONTACT =
+  'Hola Rocío, te escribo desde la web. Me gustaría coordinar una sesión.'
+
+export const WHATSAPP_MESSAGE_FAB =
+  'Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.'
+
+/**
  * Arma un enlace profundo de WhatsApp, con el mensaje precargado si se pasa.
  *
  * La consulta `?text=` se omite por completo cuando no hay mensaje, porque un

@@ -67,9 +67,11 @@ pageRo/
 │   │   ├── about.ts            ← Fechas personales + `ageOn()` / `yearsOfPracticeOn()` del copy de Bio
 │   │   ├── services.ts          ← Array de servicios (id, title, description, fullDescription)
 │   │   ├── reviews.ts           ← Array de testimonios reales (id, text) + `TESTIMONIALS_HIGHLIGHT`
-│   │   ├── contact.ts           ← Constantes del número de WhatsApp + helper `whatsappLink()`
+│   │   ├── contact.ts           ← Constantes del número de WhatsApp, los primeros mensajes precargados + helper `whatsappLink()`
 │   │   ├── hero.ts              ← Array `HERO_PHOTOS` del tríptico + `LCP_PHOTO` (la foto que el preload de `index.html` debe nombrar)
 │   │   └── social.ts            ← Array `SOCIAL_LINKS` (id, name, url, icon) de las tres redes
+│   ├── lib/
+│   │   └── analytics.ts         ← Eventos de conversión: qué CTA abrió WhatsApp y desde qué sección
 │   ├── components/
 │   │   ├── Hero/                ← Header full-viewport con tríptico de fotos + CTA
 │   │   ├── About/               ← Sección "Sobre mí": cómo empieza el proceso y qué se busca
@@ -94,6 +96,7 @@ pageRo/
 │       ├── Contact.test.tsx
 │       ├── Footer.test.tsx
 │       ├── WhatsAppFab.test.tsx
+│       ├── analytics.test.ts    ← Guard de los eventos de conversión
 │       ├── Lotus.test.tsx
 │       ├── whatsapp.test.tsx    ← Guard del formato del link de WhatsApp
 │       ├── fonts.test.tsx       ← Guard de la entrega de fuentes: sin terceros, swap, archivos WOFF2 reales, preloads
@@ -235,7 +238,7 @@ Tres reglas sostienen esto:
 - `aria-roledescription="carousel"`, `aria-hidden` en slides no visibles; el contador va con `aria-hidden` porque la etiqueta de cada slide ya anuncia la posición
 - Link al pie "Ver más testimonios en Instagram", con el href de `TESTIMONIALS_HIGHLIGHT` (única fuente de verdad), `target="_blank"` y `rel="noopener noreferrer"`
 - `prefers-reduced-motion` respetado
-- Flechas ocultas en mobile (≤600px)
+- Flechas ocultas en mobile (≤600px), donde el carrusel se maneja **deslizando**: el gesto horizontal es la única forma de recorrer los doce testimonios en un teléfono, y sin él el único avance posible era el automático de 6s. Un gesto vertical es scroll y no cambia de cita; un desplazamiento menor a 50px es un toque. `touch-action: pan-y` en el viewport le entrega el eje horizontal al manejador y conserva el scroll vertical
 
 ### Contact
 - Sección con fondo `--color-warm-white`, ancla `#contact` (se conserva aunque el título visible cambie)
@@ -358,6 +361,23 @@ Object.defineProperty(window, 'IntersectionObserver', {
 
 `defineProperty` en lugar de una asignación directa es lo que evita un cast: la clase no implementa
 `IntersectionObserver` entera, y `window.IntersectionObserver = ...` no compilaría sin `as`.
+
+## Medición
+
+`src/App.tsx` monta `<Analytics />` y `<SpeedInsights />` de Vercel: pageviews y Core Web Vitals. Eso dice cuánta gente entra, no cuánta convierte.
+
+`src/lib/analytics.ts` agrega los dos eventos de conversión, que son lo único que responde la pregunta de CRO:
+
+| Evento | Cuándo | Propiedad |
+|---|---|---|
+| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab` o `service-modal` |
+| `hero_cta_click` | Click en «Comenzar» del Hero, que scrollea a `#about` | `target`: `about` |
+
+Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp.
+
+> **Los eventos custom de Vercel Web Analytics son de los planes Pro y Enterprise.** En el plan gratuito los pageviews se registran igual, pero `track()` no aparece en el dashboard. El código es correcto y no rompe nada: los eventos quedan invisibles hasta que el proyecto esté en un plan que los soporte.
+
+`src/tests/analytics.test.ts` fija el nombre del evento y sus propiedades, y cada test de componente verifica que su CTA registre la fuente correcta, así que un CTA nuevo sin instrumentar se nota.
 
 ## TypeScript
 
@@ -497,7 +517,7 @@ El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cac
 
 ## Número de WhatsApp
 
-`src/data/contact.ts` es la **única fuente de verdad**. `Hero.tsx`, `Contact.tsx` y `ServiceModal.tsx` arman su href con `whatsappLink()`; el número no se hardcodea en ningún otro lado.
+`src/data/contact.ts` es la **única fuente de verdad**. `About.tsx`, `Contact.tsx`, `ServiceModal.tsx` y `WhatsAppFab.tsx` arman su href con `whatsappLink()`; el número no se hardcodea en ningún otro lado. `Hero.tsx` es el único CTA que no abre WhatsApp: scrollea a `#about`.
 
 El mismo número tiene tres representaciones correctas, y confundirlas rompe el CTA:
 
@@ -508,6 +528,17 @@ El mismo número tiene tres representaciones correctas, y confundirlas rompe el 
 | `telephone` del JSON-LD | `+54 297 421 6017` | schema.org quiere la forma internacional con `+`. |
 
 `whatsappLink(message)` devuelve `https://wa.me/<número>` o, si se le pasa un mensaje, `https://wa.me/<número>?text=<codificado>`. Cuando no hay mensaje, omite el `?text=` por completo: un `?text=` vacío abre el chat con un compositor en blanco que la clienta tiene que borrar a mano.
+
+Por eso **ningún CTA llama `whatsappLink()` pelado**: cada uno pasa un primer mensaje. Un chat vacío obliga a la visitante a inventar la línea de apertura justo en el momento de convertir, y además le dice a Rocío desde qué sección la contactaron:
+
+| Entrada | Constante | Mensaje |
+|---|---|---|
+| Sobre mí | `WHATSAPP_MESSAGE_ABOUT` | «Hola Rocío, te escribo desde la web. Quisiera saber cómo empezar el proceso.» |
+| Contacto | `WHATSAPP_MESSAGE_CONTACT` | «Hola Rocío, te escribo desde la web. Me gustaría coordinar una sesión.» |
+| Botón flotante | `WHATSAPP_MESSAGE_FAB` | «Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.» |
+| Modal de servicio | *(se arma con el título)* | «Hola Rocío, me interesa `<servicio>`. ¿Me contás cómo funciona?» |
+
+Los mensajes respetan la regla de copy: sin emojis y sin la palabra «trabajo».
 
 `src/tests/whatsapp.test.tsx` bloquea ese formato, así que una edición mal hecha falla ruidosamente. `Hero.test.tsx` y `Contact.test.tsx` assertan contra la constante, nunca contra dígitos literales.
 

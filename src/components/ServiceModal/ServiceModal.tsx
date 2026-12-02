@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { whatsappLink } from '../../data/contact'
+import { trackWhatsAppClick } from '../../lib/analytics'
 import type { Service } from '../../data/services'
 import styles from './ServiceModal.module.css'
 
@@ -109,6 +110,7 @@ export default function ServiceModal({ service, onClose }: ServiceModalProps) {
           className={styles.cta}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackWhatsAppClick('service-modal')}
         >
           Consultar por WhatsApp ↗
         </a>

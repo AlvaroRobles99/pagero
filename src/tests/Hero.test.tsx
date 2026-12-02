@@ -1,5 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { track } from '@vercel/analytics'
 import Hero from '../components/Hero/Hero'
+
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 const PHOTOS = [
   '/images/rocio-playa.webp',
@@ -44,6 +47,16 @@ describe('Hero', () => {
     expect(link).not.toHaveAttribute('target', '_blank')
     if (!link) throw new Error('The Hero CTA is not wrapped in a link')
     expect(link.getAttribute('href')).not.toMatch(/wa\.me/)
+  })
+
+  it('registra el click del CTA junto con su destino', () => {
+    render(<Hero />)
+    const link = screen.getByText('Comenzar').closest('a')
+    if (!link) throw new Error('The Hero CTA is not wrapped in a link')
+
+    fireEvent.click(link)
+
+    expect(track).toHaveBeenCalledWith('hero_cta_click', { target: 'about' })
   })
 
   describe('marca', () => {

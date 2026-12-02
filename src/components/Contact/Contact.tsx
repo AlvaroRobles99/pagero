@@ -1,8 +1,9 @@
 import appStyles from '../../App.module.css'
 import shared from '../../shared.module.css'
 import styles from './Contact.module.css'
-import { whatsappLink } from '../../data/contact'
+import { whatsappLink, WHATSAPP_MESSAGE_CONTACT } from '../../data/contact'
 import { SOCIAL_LINKS } from '../../data/social'
+import { trackWhatsAppClick } from '../../lib/analytics'
 
 export default function Contact() {
   return (
@@ -17,10 +18,11 @@ export default function Contact() {
               Sesiones presenciales en San Rafael, Mendoza y a distancia por WhatsApp.
             </p>
             <a
-              href={whatsappLink()}
+              href={whatsappLink(WHATSAPP_MESSAGE_CONTACT)}
               className={shared.btnPrimary}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick('contact')}
             >
               Escribir por WhatsApp
             </a>

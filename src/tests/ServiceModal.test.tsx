@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { track } from '@vercel/analytics'
 import ServiceModal from '../components/ServiceModal/ServiceModal'
 import { whatsappLink } from '../data/contact'
+
+vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
 const service = {
   id: 'tarot-angelical',
@@ -119,5 +122,13 @@ describe('ServiceModal', () => {
     )
     expect(cta).toHaveAttribute('rel', 'noopener noreferrer')
     expect(cta).toHaveAttribute('target', '_blank')
+  })
+
+  it('registra el click junto con su fuente', () => {
+    render(<ServiceModal service={service} onClose={() => {}} />)
+
+    fireEvent.click(screen.getByRole('link', { name: /Consultar por WhatsApp/ }))
+
+    expect(track).toHaveBeenCalledWith('whatsapp_click', { source: 'service-modal' })
   })
 })

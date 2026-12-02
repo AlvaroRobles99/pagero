@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import reviews, { TESTIMONIALS_HIGHLIGHT } from '../../data/reviews'
 import appStyles from '../../App.module.css'
 import styles from './Reviews.module.css'
+
+/**
+ * Horizontal travel, in pixels, before a drag counts as a swipe.
+ *
+ * Small enough to feel responsive on a phone, large enough that a tap or the
+ * natural wobble of a finger does not change the testimonial.
+ */
+const SWIPE_THRESHOLD = 50
 
 export default function Reviews() {
   const [current, setCurrent] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const carouselRef = useRef<HTMLDivElement | null>(null)
+  const pointerStart = useRef<{ x: number; y: number } | null>(null)
 
   const next = useCallback(() => {
     setCurrent((c) => (c + 1) % reviews.length)
@@ -35,6 +45,39 @@ export default function Reviews() {
     return stopTimer
   }, [startTimer, stopTimer])
 
+  // The arrows are hidden below 600px, so on a phone the gesture is the only way
+  // to browse the twelve testimonials. Without it the carousel only advances on
+  // its own, six seconds at a time, and the strongest proof on the page is
+  // effectively unreachable on the device most visitors arrive from.
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // Mouse drags would fight text selection; desktop keeps using the arrows.
+    if (e.pointerType === 'mouse') return
+    pointerStart.current = { x: e.clientX, y: e.clientY }
+  }
+
+  const handlePointerCancel = () => {
+    pointerStart.current = null
+  }
+
+  const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current
+    pointerStart.current = null
+    if (!start) return
+
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+
+    // A mostly-vertical gesture is the page scrolling, not a swipe.
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return
+
+    if (dx < 0) next()
+    else prev()
+
+    // Restart the auto-advance window so a pending tick does not move the slide
+    // out from under the gesture that just happened.
+    startTimer()
+  }
+
   return (
     <section className={`${appStyles.section} ${styles.reviews}`} id="reviews">
       <div className={appStyles.container}>
@@ -47,6 +90,9 @@ export default function Reviews() {
           onMouseLeave={startTimer}
           onFocus={stopTimer}
           onBlur={startTimer}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
           role="region"
           aria-roledescription="carousel"
           aria-label="Testimonios de clientas"
