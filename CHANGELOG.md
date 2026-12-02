@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/AlvaroRobles99/pagero/compare/v1.3.0...v1.4.0) (2026-12-02)
+
+
+### Features
+
+* **cro:** prefill WhatsApp messages, swipe testimonials, track CTAs ([cbf5d61](https://github.com/AlvaroRobles99/pagero/commit/cbf5d613232e5d96d70593bc45ec00801ee7ca23))
+* **cro:** prefill WhatsApp messages, swipe testimonials, track CTAs ([d2bc843](https://github.com/AlvaroRobles99/pagero/commit/d2bc843acd9d677159d82bc53ad568b1c480e96b))
+
 ## [1.3.0](https://github.com/AlvaroRobles99/pagero/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 
