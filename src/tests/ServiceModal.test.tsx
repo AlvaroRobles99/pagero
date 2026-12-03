@@ -14,6 +14,13 @@ const service = {
     'Primer párrafo del servicio.\n\nSegundo párrafo del servicio.',
 }
 
+const serviceWithVideo = {
+  ...service,
+  id: 'registros-akashicos',
+  title: 'Registros Akáshicos',
+  videoUrl: 'https://www.instagram.com/reel/C7XiIv2i9qE/',
+}
+
 function Harness() {
   const [open, setOpen] = useState(false)
   return (
@@ -130,5 +137,31 @@ describe('ServiceModal', () => {
     fireEvent.click(screen.getByRole('link', { name: /Consultar por WhatsApp/ }))
 
     expect(track).toHaveBeenCalledWith('whatsapp_click', { source: 'service-modal' })
+  })
+
+  it('enlaza al reel de Instagram cuando el servicio lo declara', () => {
+    render(<ServiceModal service={serviceWithVideo} onClose={() => {}} />)
+
+    const video = screen.getByRole('link', { name: 'Ver el video en Instagram' })
+
+    expect(video).toHaveAttribute('href', serviceWithVideo.videoUrl)
+    expect(video).toHaveAttribute('target', '_blank')
+    expect(video).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('no muestra el enlace al video cuando el servicio no lo declara', () => {
+    render(<ServiceModal service={service} onClose={() => {}} />)
+
+    expect(
+      screen.queryByRole('link', { name: 'Ver el video en Instagram' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('registra el click del video con el id del servicio', () => {
+    render(<ServiceModal service={serviceWithVideo} onClose={() => {}} />)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ver el video en Instagram' }))
+
+    expect(track).toHaveBeenCalledWith('video_click', { service: 'registros-akashicos' })
   })
 })

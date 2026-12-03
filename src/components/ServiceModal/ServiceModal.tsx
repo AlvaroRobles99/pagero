@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { whatsappLink } from '../../data/contact'
-import { trackWhatsAppClick } from '../../lib/analytics'
+import { trackVideoClick, trackWhatsAppClick } from '../../lib/analytics'
 import type { Service } from '../../data/services'
 import styles from './ServiceModal.module.css'
 
@@ -104,6 +104,23 @@ export default function ServiceModal({ service, onClose }: ServiceModalProps) {
         {service.fullDescription.split('\n\n').map((p, i) => (
           <p key={i} className={styles.paragraph}>{p}</p>
         ))}
+
+        {service.videoUrl && (
+          <a
+            href={service.videoUrl}
+            className={styles.video}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackVideoClick(service.id)}
+          >
+            <span className={styles.play} aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <span className={styles.videoText}>Ver el video en Instagram</span>
+          </a>
+        )}
 
         <a
           href={whatsappLink(`Hola Rocío, me interesa ${service.title}. ¿Me contás cómo funciona?`)}

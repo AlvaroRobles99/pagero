@@ -18,3 +18,12 @@ export function trackWhatsAppClick(source: WhatsAppSource): void {
 export function trackHeroCtaClick(): void {
   track('hero_cta_click', { target: 'about' })
 }
+
+/**
+ * Records a click on a service's external video, so the answer to "does anyone
+ * actually open it" comes from data instead of a guess. The service `id` is the
+ * label, not a URL or anything personal.
+ */
+export function trackVideoClick(service: string): void {
+  track('video_click', { service })
+}

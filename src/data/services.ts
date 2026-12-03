@@ -21,6 +21,13 @@ export interface Service {
   description: string
   /** Modal body text. A blank line separates paragraphs. */
   fullDescription: string
+  /**
+   * Public Instagram reel that shows this service. When present, the modal links
+   * to it in a new tab; the site never hosts or embeds the video itself, so the
+   * page keeps zero third-party scripts. Reels can be vertical, so they stay at
+   * the source instead of fighting the modal's layout.
+   */
+  videoUrl?: string
 }
 
 const services: readonly Service[] = [
@@ -37,6 +44,7 @@ const services: readonly Service[] = [
     description: 'La puerta a tu autoconocimiento.',
     fullDescription:
       'Los registros akáshicos son la puerta a tu autoconocimiento: podemos ver toda la información de tu alma.',
+    videoUrl: 'https://www.instagram.com/reel/C7XiIv2i9qE/',
   },
   {
     id: 'limpiezas-energeticas',
