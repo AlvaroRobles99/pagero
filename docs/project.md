@@ -65,7 +65,7 @@ pageRo/
 │   ├── shared.module.css       ← .btnPrimary (botón reutilizable)
 │   ├── data/
 │   │   ├── about.ts            ← Fechas personales + `ageOn()` / `yearsOfPracticeOn()` del copy de Bio
-│   │   ├── services.ts          ← Array de servicios (id, title, description, fullDescription)
+│   │   ├── services.ts          ← Array de servicios (id, title, description, fullDescription, `videoUrl` opcional)
 │   │   ├── reviews.ts           ← Array de testimonios reales (id, text) + `TESTIMONIALS_HIGHLIGHT`
 │   │   ├── contact.ts           ← Constantes del número de WhatsApp, los primeros mensajes precargados + helper `whatsappLink()`
 │   │   ├── hero.ts              ← Array `HERO_PHOTOS` del tríptico + `LCP_PHOTO` (la foto que el preload de `index.html` debe nombrar)
@@ -224,6 +224,8 @@ Tres reglas sostienen esto:
 - Modal centrado con animación `scaleIn` (cubic-bezier spring)
 - Cierre con ✕, Escape, o click fuera del modal
 - Muestra: título (display font), párrafos de `fullDescription` (separados por línea en blanco) y CTA "Consultar por WhatsApp" (el href lo arma `whatsappLink()` con el título del servicio como mensaje)
+- **Video del servicio: se redirige, no se reproduce.** Cuando el servicio declara `videoUrl` (hoy sólo Registros Akáshicos), aparece entre los párrafos y el CTA una fila con un triángulo de play y «Ver el video en Instagram» que abre el reel en pestaña nueva. No se embebe ni se hostea el video: el embed oficial de Instagram descarga ~1,9 MB de assets de Meta (medido: ~1,44 MB de CSS + 392 KB de JS + 64 KB de `embed.js`) contra 19 KB de CSS de todo el sitio, mete cookies de terceros en una página que no tiene ninguna, y además trae un reproductor que construye su JS: sin él queda una foto que igual te manda a Instagram. Un `<iframe>` tampoco entra en el selector del focus trap, así que además rompería el encierro de foco. La fila usa `--color-primary-deep` porque es texto chico sobre fondo claro y tiene que cumplir AA
+- El click registra `video_click` con el `id` del servicio
 - `prefers-reduced-motion` respetado
 
 ### Reviews
@@ -366,14 +368,15 @@ Object.defineProperty(window, 'IntersectionObserver', {
 
 `src/App.tsx` monta `<Analytics />` y `<SpeedInsights />` de Vercel: pageviews y Core Web Vitals. Eso dice cuánta gente entra, no cuánta convierte.
 
-`src/lib/analytics.ts` agrega los dos eventos de conversión, que son lo único que responde la pregunta de CRO:
+`src/lib/analytics.ts` agrega los tres eventos de conversión, que son lo único que responde la pregunta de CRO:
 
 | Evento | Cuándo | Propiedad |
 |---|---|---|
 | `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab` o `service-modal` |
 | `hero_cta_click` | Click en «Comenzar» del Hero, que scrollea a `#about` | `target`: `about` |
+| `video_click` | Click en «Ver el video en Instagram» de un servicio | `service`: el `id` del servicio (`registros-akashicos`) |
 
-Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp.
+Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp. `video_click` responde si alguien abre el reel cuando el video se redirige en vez de reproducirse en la página.
 
 > **Los eventos custom de Vercel Web Analytics son de los planes Pro y Enterprise.** En el plan gratuito los pageviews se registran igual, pero `track()` no aparece en el dashboard. El código es correcto y no rompe nada: los eventos quedan invisibles hasta que el proyecto esté en un plan que los soporte.
 

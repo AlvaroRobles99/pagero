@@ -1,5 +1,5 @@
 import { track } from '@vercel/analytics'
-import { trackHeroCtaClick, trackWhatsAppClick } from '../lib/analytics'
+import { trackHeroCtaClick, trackVideoClick, trackWhatsAppClick } from '../lib/analytics'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
@@ -27,5 +27,14 @@ describe('trackHeroCtaClick()', () => {
   it('registra el CTA del hero junto con su destino', () => {
     trackHeroCtaClick()
     expect(track).toHaveBeenCalledWith('hero_cta_click', { target: 'about' })
+  })
+})
+
+describe('trackVideoClick()', () => {
+  it('registra el servicio cuyo video se abrió', () => {
+    trackVideoClick('registros-akashicos')
+    expect(track).toHaveBeenCalledWith('video_click', {
+      service: 'registros-akashicos',
+    })
   })
 })
