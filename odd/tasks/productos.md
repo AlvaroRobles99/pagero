@@ -57,9 +57,9 @@ entre «Servicios» y «Sobre mí».
 | T1 | S1, S2, S3, S4, S5, S6, S8 | inline | hecho | `products.ts`, `Products.tsx` |
 | T2 | S9 | inline | hecho | `scripts/convert-products.ts`, 4 WebP generados |
 | T3 | S7, S10 | inline | hecho | `analytics.ts`, `Footer.tsx` |
-| T4 | S11 | inline | hecho | tests nuevos y actualizados |
-| T5 | S11 | inline | hecho | `typecheck`, `test`, `build` |
-| T6 | — | inline | hecho | `AGENTS.md`, `docs/project.md` |
+| T4 | S11 | inline | hecho | `Products.test.tsx` (25), `products-images.test.ts` (4), `App/Footer/copy/analytics` actualizados |
+| T5 | S11 | inline | hecho | `typecheck` 3/3 verde · `test` 21 archivos / 218 tests · `build` 1.0 s |
+| T6 | — | inline | hecho | `AGENTS.md` (Products, comandos, estructura), `docs/project.md` (sección, fotos, medición) |
 
 ## Log
 
@@ -88,3 +88,22 @@ necesarias ,»
   etiqueta de producto.
 - `useOnScreen` se extrae de `Services.tsx` a `src/lib/useOnScreen.ts` para reutilizar el
   stagger sin duplicar el hook.
+
+**L4 — Evidencia de cierre.**
+- `bun run typecheck` → 3 proyectos sin errores (22 / 6 / 44 archivos).
+- `bun run test` → 21 archivos, 218 tests, 0 fallos.
+- `bun run build` → `dist/index.html` 33.08 kB, `dist/assets/index-*.js` 226.08 kB, 1.0 s.
+- `bun run convert:products --placeholders` → 4 WebP de 8 KB (1200×1500, provisionales).
+- Commit `2f8aff3` en `feat/productos` (26 archivos, 1115 inserciones). Sin push: publicar
+  es decisión de la dueña.
+
+**L5 — Pendiente para la dueña.** Mandar las fotos reales a `fotos-originales/productos/`
+con el `id` como nombre (`jabon-artesanal.jpg`, etc.), correr `bun run convert:products` y
+confirmar nombres, descripciones y la composición del combo (hoy es uno de ejemplo).
+
+**L6 — Primera foto real (combo).** «usa esta fotos para el combo por ahora solas no hay
+despues telas mando». Se eligió la de los tres productos en la mano al atardecer
+(960×1280 → 1200×1500, 111 KB) porque el jabón, la vela y el atado de hierbas se leen; la
+nocturna y la de las dos velas iluminadas dejan el jabón en sombra. Las fotos de cada
+producto siguen siendo placeholder hasta que lleguen. Alt actualizado para describir la foto
+real.

@@ -110,7 +110,7 @@ export const COMBOS: readonly Combo[] = [
     image: {
       src: '/images/productos/combo-limpieza.webp',
       ...PHOTO,
-      alt: 'Combo Limpieza de Sanarse con jabón, vela y sahumerio',
+      alt: 'Un jabón artesanal, una vela con pétalos y un atado de hierbas secas en la mano, al atardecer',
     },
   },
 ]
