@@ -39,7 +39,8 @@ pageRo/
 │   │   ├── og-image.png         ← Imagen de compartir 1200×630 (generada, no editar a mano)
 │   │   ├── rocio-oraculos.webp  ← Retrato de Rocío con las cartas en la mano (Hero centro: 960×966, WebP q75, 81 KB)
 │   │   ├── rocio-tarot.webp     ← Rocío con las cartas en las manos sobre el mantel de tarot (card de Bio: 900×900, WebP q75, 78 KB)
-│   │   └── rocio-playa.webp     ← Rocío de pie en la playa (Hero izquierda: 960×966, WebP q75, 40 KB)
+│   │   ├── rocio-playa.webp     ← Rocío de pie en la playa (Hero izquierda: 960×966, WebP q75, 40 KB)
+│   │   └── productos/           ← Una foto por producto y combo (1200×1500, WebP q78, ≤120 KB), escritas por `bun run convert:products`
 │   ├── fonts/                  ← Fuentes de marca self-hosted (WOFF2 variable, subset latin — ver "Tipografía")
 │   │   ├── cormorant-garamond-latin.woff2        ← Cormorant Garamond variable 300–700 (37.640 B)
 │   │   ├── cormorant-garamond-italic-latin.woff2 ← Cormorant Garamond itálica variable 300–700 (39.260 B)
@@ -55,23 +56,26 @@ pageRo/
 │   └── sitemap.xml             ← Única URL canónica: la home (el sitio es una sola página)
 ├── scripts/
 │   ├── generate-og.ts          ← Genera la imagen OG (SVG en memoria → PNG con resvg)
+│   ├── convert-products.ts     ← Convierte las fotos de producto a WebP 1200×1500 (sharp); `--placeholders` regenera los provisorios
 │   ├── inline-css.ts           ← Plugin de build: mete la hoja de estilos en el HTML y no la emite como archivo
 │   └── fonts/                  ← TTFs de marca, usados solo por el generador OG
 ├── src/
 │   ├── main.tsx                ← Entry point de React
-│   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Bio → Contacto, con divisores Lotus; después el footer
+│   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Productos → Bio → Contacto, con divisores Lotus; después el footer
 │   ├── App.module.css          ← Estilos de layout compartidos (.section, .container, h2)
 │   ├── index.css               ← CSS reset + variables globales (colores, fuentes, prefers-reduced-motion) + los `@font-face` self-hosted
 │   ├── shared.module.css       ← .btnPrimary (botón reutilizable)
 │   ├── data/
 │   │   ├── about.ts            ← Fechas personales + `ageOn()` / `yearsOfPracticeOn()` del copy de Bio
 │   │   ├── services.ts          ← Array de servicios (id, title, description, fullDescription, `videoUrl` opcional)
+│   │   ├── products.ts          ← `PRODUCTS` (jabones, velas, sahumerios), `COMBOS` y `CATEGORY_LABEL` de la sección de productos; sin precios ni stock
 │   │   ├── reviews.ts           ← Array de testimonios reales (id, text) + `TESTIMONIALS_HIGHLIGHT`
 │   │   ├── contact.ts           ← Constantes del número de WhatsApp, los primeros mensajes precargados + helper `whatsappLink()`
 │   │   ├── hero.ts              ← Array `HERO_PHOTOS` del tríptico + `LCP_PHOTO` (la foto que el preload de `index.html` debe nombrar)
 │   │   └── social.ts            ← Array `SOCIAL_LINKS` (id, name, url, icon) de las tres redes
 │   ├── lib/
-│   │   └── analytics.ts         ← Eventos de conversión: qué CTA abrió WhatsApp y desde qué sección
+│   │   ├── useOnScreen.ts       ← Hook de aparición al scrollear: revela una card una vez y deja de observar; lo comparten Services y Products
+│   │   └── analytics.ts         ← Eventos de conversión: qué CTA abrió WhatsApp, desde qué sección y qué producto
 │   ├── components/
 │   │   ├── Hero/                ← Header full-viewport con tríptico de fotos + CTA
 │   │   ├── About/               ← Sección "Sobre mí": cómo empieza el proceso y qué se busca
@@ -79,6 +83,7 @@ pageRo/
 │   │   ├── Lotus/               ← SVG decorativo de loto con rotación animada
 │   │   ├── Services/            ← Grid de 8 cards clickeables con stagger reveal + apertura de modal
 │   │   ├── ServiceModal/        ← Modal a pantalla completa con detalle del servicio y CTA WhatsApp
+│   │   ├── Products/            ← Cards de producto y bloque de combos: foto, categoría, descripción breve y un link a WhatsApp por card
 │   │   ├── Reviews/             ← Carrusel de testimonios con corazón y contador
 │   │   ├── Contact/             ← Sección con botón de WhatsApp
 │   │   ├── WhatsAppFab/         ← Botón flotante de WhatsApp fijo en pantalla
@@ -92,6 +97,8 @@ pageRo/
 │       ├── Bio.test.tsx
 │       ├── Services.test.tsx
 │       ├── ServiceModal.test.tsx
+│       ├── Products.test.tsx
+│       ├── products-images.test.ts ← Guard de las fotos: cada `src` existe, es WebP real y no pasa de 120 KB
 │       ├── Reviews.test.tsx
 │       ├── Contact.test.tsx
 │       ├── Footer.test.tsx
@@ -217,6 +224,17 @@ Tres reglas sostienen esto:
 - Al hacer clic abre `ServiceModal` con el texto completo del servicio
 - Animación stagger via `IntersectionObserver` (delay `index × 120ms`), que se limpia a `0ms` al terminar la entrada: el hover arranca igual en las ocho cards
 - **Sin eyebrow.** Hasta hace poco llevaba la etiqueta chica «Tarot, limpiezas energéticas y abre caminos» sobre el `h2`; esa frase es ahora el `h1` del Hero, y decirla dos veces en la misma página se leía como un descuido. La sección abre directo con el `h2` y su regla dorada
+
+### Productos
+- Sección `#productos`, entre Servicios y Bio, con fondo `--color-light`: Servicios ya ocupa `warm-white` y Bio es `deep`, así las tres no se funden
+- El `h2` es **Productos** y debajo va el párrafo que define la oferta: «Productos naturales y hechos a mano, para limpiezas tanto del cuerpo como del alma. Todo agroecológico y artesanal, con envío a todo el país.»
+- Una card por producto: foto 4:5, la categoría en versalitas doradas (`--color-accent-deep`), el nombre en Cormorant y la descripción breve. Cierra con «Consultar por WhatsApp →» en `--color-primary-deep` (6.10:1 sobre el fondo claro)
+- **La card entera es un `<a>`**, no un botón con un CTA adentro: un producto tiene una sola acción, abrir WhatsApp, así que no hay un segundo click ni un modal. Los servicios sí abren modal porque tienen texto largo que leer
+- **No se publican precios.** El mensaje precargado (`productMessage()` y `comboMessage()` en `src/data/contact.ts`) nombra el producto y funciona como cotización. Un precio viejo en una card es peor que no tener precio, y por la misma razón `offers` sigue afuera del JSON-LD
+- La grilla es `auto-fit minmax(240px, 1fr)` y revela con stagger vía `useOnScreen()` (delay `index × 120ms`, que se limpia al terminar la entrada): el mismo hook que usan las cards de Services, ahora en `src/lib/useOnScreen.ts`
+- **Combos:** bloque debajo de la grilla, panel `warm-white` con borde dorado, `h3` «Combos» y la línea «Pensados para regalar o para empezar tu ritual. Se envían a todo el país.». Vive de `COMBOS`: vaciar el array oculta el bloque entero sin tocar el layout
+- Las fotos salen de `bun run convert:products` (ver "Fotos de producto"): 1200×1500, WebP q78, ≤120 KB, `loading="lazy"`, `width`/`height` declarados y `decoding="async"`
+- Cada click registra dos eventos: `whatsapp_click` con `source: 'products'` y `product_click` con `{ product, kind }`. El primero mantiene los productos dentro del embudo; el segundo dice qué producto —o qué combo— generó la consulta
 
 ### ServiceModal
 - Portal a `document.body` para superponerse a toda la página
@@ -368,13 +386,14 @@ Object.defineProperty(window, 'IntersectionObserver', {
 
 `src/App.tsx` monta `<Analytics />` y `<SpeedInsights />` de Vercel: pageviews y Core Web Vitals. Eso dice cuánta gente entra, no cuánta convierte.
 
-`src/lib/analytics.ts` agrega los tres eventos de conversión, que son lo único que responde la pregunta de CRO:
+`src/lib/analytics.ts` agrega los cuatro eventos de conversión, que son lo único que responde la pregunta de CRO:
 
 | Evento | Cuándo | Propiedad |
 |---|---|---|
-| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab` o `service-modal` |
+| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab`, `service-modal` o `products` |
 | `hero_cta_click` | Click en «Comenzar» del Hero, que scrollea a `#about` | `target`: `about` |
 | `video_click` | Click en «Ver el video en Instagram» de un servicio | `service`: el `id` del servicio (`registros-akashicos`) |
+| `product_click` | Click en una card de producto o de combo | `product`: el `id` de `src/data/products.ts`; `kind`: `product` o `combo` |
 
 Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp. `video_click` responde si alguien abre el reel cuando el video se redirige en vez de reproducirse en la página.
 
@@ -509,6 +528,25 @@ El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cac
 
 `src/tests/inline-css.test.ts` cubre el reemplazo —incluido que un `$` dentro del CSS no se interprete como token de `String.replace`— y falla si alguien desenchufa el plugin de `vite.config.ts`.
 
+## Fotos de producto
+
+Las fotos de `#productos` no se suben como salen del teléfono. Pasan por `bun run convert:products`, que recorta a 1200×1500 (4:5, `cover`), exporta WebP calidad 78 y termina con código 1 si algún archivo supera los 120 KB.
+
+1. Dejá los originales en `fotos-originales/productos/`, con el `id` del producto como nombre (`jabon-artesanal.jpg`, `vela-artesanal.png`…).
+2. Corré `bun run convert:products`.
+3. El resultado queda en `public/images/productos/<id>.webp`, que es exactamente lo que nombra `src/data/products.ts`.
+
+Dos razones para el pipeline y no para la foto suelta:
+
+- **El recorte es acá, no en CSS.** Las fotos llegan en proporciones distintas; el recorte `cover` en el script garantiza que todas las cards tengan la misma forma. El CSS igual reserva `aspect-ratio: 4 / 5`, así que una foto cambiada a mano tampoco descuadra la grilla.
+- **El peso tiene un techo.** La sección está debajo del pliegue y las fotos son `lazy`, pero cuatro archivos de 400 KB igual se sienten en un teléfono.
+
+`fotos-originales/` está en `.gitignore`: cada original pesa varios MB y no tiene por qué vivir en la historia del repo. Solo se versiona el WebP, y como `/images/*` se sirve con el default de Vercel (no `immutable`), reemplazar una foto con el mismo nombre se ve en la visita siguiente.
+
+`src/tests/products-images.test.ts` falla si un `src` declarado no existe, si el archivo no es un WebP real (firma `RIFF…WEBP`) o si pasa el presupuesto. Sin ese guard una card rota no hace ruido: el navegador pinta un marco vacío.
+
+Los provisorios de marca (fondo profundo, marco dorado y loto, **sin texto**) se regeneran con `bun run convert:products --placeholders`. No llevan texto a propósito: una etiqueta inventada en una foto que después se reemplaza es peor que un marco honesto.
+
 ## Comandos opencode
 
 | Comando | Descripción |
@@ -517,6 +555,7 @@ El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cac
 | `@build` | Compila para producción |
 | `@testRo` | Ejecuta `bun run test` |
 | `bun run generate:og` | Regenera `public/images/og-image.png` desde `scripts/generate-og.ts` |
+| `bun run convert:products` | Convierte las fotos de `fotos-originales/productos/` a los WebP de `public/images/productos/` |
 
 ## Número de WhatsApp
 
@@ -540,6 +579,8 @@ Por eso **ningún CTA llama `whatsappLink()` pelado**: cada uno pasa un primer m
 | Contacto | `WHATSAPP_MESSAGE_CONTACT` | «Hola Rocío, te escribo desde la web. Me gustaría coordinar una sesión.» |
 | Botón flotante | `WHATSAPP_MESSAGE_FAB` | «Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.» |
 | Modal de servicio | *(se arma con el título)* | «Hola Rocío, me interesa `<servicio>`. ¿Me contás cómo funciona?» |
+| Card de producto | `productMessage(title)` | «Hola Rocío, me interesa `<producto>`. ¿Me contás cómo lo pido?» |
+| Card de combo | `comboMessage(title)` | «Hola Rocío, me interesa el combo `<combo>`. ¿Me contás cómo lo pido?» |
 
 Los mensajes respetan la regla de copy: sin emojis y sin la palabra «trabajo».
 

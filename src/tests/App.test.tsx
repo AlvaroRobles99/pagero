@@ -14,6 +14,9 @@ describe('App', () => {
       screen.getByRole('heading', { level: 2, name: 'Servicios' })
     ).toBeInTheDocument()
     expect(
+      screen.getByRole('heading', { level: 2, name: 'Productos' })
+    ).toBeInTheDocument()
+    expect(
       screen.getByRole('heading', { level: 2, name: 'Testimonios' })
     ).toBeInTheDocument()
     expect(
@@ -36,12 +39,12 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
-  it('ordena Testimonios antes de Servicios y la bio debajo de Servicios', () => {
+  it('ordena los productos después de Servicios y antes de la bio', () => {
     const { container } = render(<App />)
     const ids = Array.from(container.querySelectorAll('main section[id]')).map(
       (section) => section.id
     )
 
-    expect(ids).toEqual(['about', 'reviews', 'services', 'sobre-mi', 'contact'])
+    expect(ids).toEqual(['about', 'reviews', 'services', 'productos', 'sobre-mi', 'contact'])
   })
 })

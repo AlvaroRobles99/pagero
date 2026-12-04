@@ -14,13 +14,20 @@ describe('Footer', () => {
   })
 
   describe('navegación de secciones', () => {
-    it('enlaza las cinco secciones de la página para que ninguna quede huérfana', () => {
+    it('enlaza las seis secciones de la página para que ninguna quede huérfana', () => {
       render(<Footer />)
       const nav = screen.getByRole('navigation', { name: 'Secciones de la página' })
       const hrefs = Array.from(nav.querySelectorAll('a')).map((link) =>
         link.getAttribute('href'),
       )
-      expect(hrefs).toEqual(['#about', '#reviews', '#services', '#sobre-mi', '#contact'])
+      expect(hrefs).toEqual([
+        '#about',
+        '#reviews',
+        '#services',
+        '#productos',
+        '#sobre-mi',
+        '#contact',
+      ])
     })
 
     it('etiqueta cada enlace con texto visible, no con el id de la sección', () => {
@@ -31,6 +38,7 @@ describe('Footer', () => {
         'Cómo empezar',
         'Testimonios',
         'Servicios',
+        'Productos',
         'Sobre mí',
         'Contacto',
       ])

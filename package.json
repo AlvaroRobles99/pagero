@@ -8,6 +8,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "generate:og": "bun run scripts/generate-og.ts",
+    "convert:products": "bun run scripts/convert-products.ts",
     "typecheck": "bun check && bun check -p tsconfig.node.json && bun check -p tsconfig.test.json"
   },
   "dependencies": {
@@ -20,15 +21,16 @@
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
+    "@types/bun": "latest",
     "@types/node": "^26.6.5",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "jsdom": "^29.1.1",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.1.0",
-    "vitest": "^4.1.9",
-    "@types/bun": "latest"
+    "vitest": "^4.1.9"
   },
   "version": "1.4.0"
 }

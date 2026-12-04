@@ -5,8 +5,10 @@ import Bio from '../components/Bio/Bio'
 import Contact from '../components/Contact/Contact'
 import Footer from '../components/Footer/Footer'
 import Hero from '../components/Hero/Hero'
+import Products from '../components/Products/Products'
 import Services from '../components/Services/Services'
 import services from '../data/services'
+import { COMBOS, PRODUCTS } from '../data/products'
 
 /**
  * Brand rule: the site copy never uses the word "trabajo" or its derivatives.
@@ -22,6 +24,7 @@ const sections: ReadonlyArray<{ name: string; Section: () => ReactElement }> = [
   { name: 'Sobre mí', Section: About },
   { name: 'Biografía', Section: Bio },
   { name: 'Servicios', Section: Services },
+  { name: 'Productos', Section: Products },
   { name: 'Contacto', Section: Contact },
   { name: 'Hero', Section: Hero },
   { name: 'Footer', Section: Footer },
@@ -39,6 +42,12 @@ describe('Copy de marca', () => {
     for (const service of services) {
       const copy = `${service.title} ${service.description} ${service.fullDescription}`
       expect(copy).not.toMatch(FORBIDDEN)
+    }
+  })
+
+  it('los productos y combos no usan la palabra «trabajo»', () => {
+    for (const item of [...PRODUCTS, ...COMBOS]) {
+      expect(`${item.title} ${item.description} ${item.image.alt}`).not.toMatch(FORBIDDEN)
     }
   })
 })

@@ -33,6 +33,11 @@ opencode.json
 .cache
 *.tsbuildinfo
 
+# Product photographs straight from the phone. Only the WebP the script writes
+# to public/images/productos/ is versioned; these originals are megabytes each
+# and would bloat the repo forever.
+fotos-originales/
+
 # IntelliJ based IDEs
 .idea
 

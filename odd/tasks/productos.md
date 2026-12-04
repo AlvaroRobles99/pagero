@@ -1,0 +1,90 @@
+# Feature: Sección Productos (jabones, velas, sahumerios) + combos
+
+## Objetivo
+Sección `#productos` debajo de Servicios con cards de producto (foto, categoría, nombre,
+descripción breve) y un bloque de combos promocionales, ambos con CTA a WhatsApp y envío a
+todo el país. Datos en un solo archivo, imágenes convertidas a WebP con un script del repo.
+
+## Specs
+
+**S1 — Ubicación y encabezado.** La sección vive en `<main>`, inmediatamente después de
+`<section id="services">` y antes de `#sobre-mi`, con `id="productos"` y `h2` «Productos».
+En el orden de secciones de `App.test.tsx` el id aparece entre `services` y `sobre-mi`.
+
+**S2 — Párrafo principal (literal).** El texto visible bajo el `h2` es exactamente:
+«Productos naturales y hechos a mano, para limpiezas tanto del cuerpo como del alma. Todo
+agroecológico y artesanal, con envío a todo el país.»
+
+**S3 — Cards de producto.** Cada producto renderiza una card con: foto, nombre de categoría,
+título, descripción breve y el texto «Consultar por WhatsApp →». La card entera es un `<a>`
+a `wa.me` con mensaje precargado que nombra el producto; no hay modal ni segundo click.
+
+**S4 — Categorías.** Las categorías son `jabones`, `velas` y `sahumerios`, con etiqueta
+visible «Jabones», «Velas» y «Sahumerios».
+
+**S5 — Combos.** Bloque propio debajo de la grilla, con `h3` «Combos» y la línea «Pensados
+para regalar o para empezar tu ritual. Se envían a todo el país.». Cada combo es un `<a>` a
+`wa.me` con mensaje que nombra el combo. Con `COMBOS` vacío el bloque no se renderiza.
+
+**S6 — Fuente única.** `src/data/products.ts` exporta `PRODUCTS`, `COMBOS` y
+`CATEGORY_LABEL`. Agregar, quitar o renombrar un producto o combo se hace editando solo ese
+archivo: la grilla, las cards y los tests se ajustan solos.
+
+**S7 — Analítica.** Un click en una card dispara dos eventos: `whatsapp_click` con
+`source: 'products'` y `product_click` con `{ product: <id>, kind: 'product' | 'combo' }`.
+`WhatsAppSource` incorpora `'products'` sin quitar ninguna fuente existente.
+
+**S8 — Copy.** Ni la sección ni los datos usan la palabra «trabajo» ni derivados, ni emojis.
+No se publican precios, stock ni variantes. `src/tests/copy.test.tsx` cubre la sección y los
+datos.
+
+**S9 — Imágenes.** `bun run convert:products` convierte las fotos de
+`fotos-originales/productos/` a WebP 1200×1500 (4:5, recorte `cover`), calidad 78, con
+salida en `public/images/productos/<id>.webp` y presupuesto de 120 KB por archivo.
+`fotos-originales/` no se versiona. Un test verifica que cada `image.src` declarado exista,
+sea WebP real y no supere el presupuesto.
+
+**S10 — Navegación.** El footer suma el anchor `#productos` con la etiqueta «Productos»,
+entre «Servicios» y «Sobre mí».
+
+**S11 — Contratos vigentes.** Siguen pasando `bun run typecheck`, `bun run test` y
+`bun run build`; las secciones existentes no cambian de copy ni de orden relativo.
+
+## Tasks
+
+| ID | Specs | Ruta | Estado | Evidencia |
+|---|---|---|---|---|
+| T1 | S1, S2, S3, S4, S5, S6, S8 | inline | hecho | `products.ts`, `Products.tsx` |
+| T2 | S9 | inline | hecho | `scripts/convert-products.ts`, 4 WebP generados |
+| T3 | S7, S10 | inline | hecho | `analytics.ts`, `Footer.tsx` |
+| T4 | S11 | inline | hecho | tests nuevos y actualizados |
+| T5 | S11 | inline | hecho | `typecheck`, `test`, `build` |
+| T6 | — | inline | hecho | `AGENTS.md`, `docs/project.md` |
+
+## Log
+
+**L1 — Pedido original (verbatim).**
+«quiero que has un plan para agregar una seccion de productos en la web , lo quiero abajo de
+productos a la seccion , que sean card luego te mando fotos para que uses el convertidor para
+psarlas a formato web , ademas quiero agregar una breve descripcion en cada card , el parrafo
+principal debe decir productos naturales y hechos a mano , para limpiezas detanto del cuerpo
+como el alma todo agroecologico y artesal  con enmvio a todo el pais , ademas agregar una
+opcion de poner promos en combos con envio a todo el pais , voy a vender jabones velas y
+sahumerios todo cta al whastapp , pimero solo plan no toques nada , usa las skill que creas
+necesarias ,»
+
+**L2 — Aprobación del plan.** «bien vamos con el plan». Acepta la recomendación de la
+última pregunta: las cards no muestran precio, el mensaje precargado cotiza.
+
+**L3 — Decisiones de implementación.**
+- No existe convertidor en el repo (verificado: `magick`, `cwebp`, `ffmpeg`, `sharp-cli`
+  ausentes). Se agrega `sharp` como devDependency y un script propio.
+- Productos semilla: «Jabón artesanal», «Vela artesanal», «Sahumerio artesanal», uno por
+  categoría. No se inventan ingredientes, precios ni beneficios: Rocío los confirma cuando
+  mande las fotos.
+- Un combo de ejemplo (provisorio) para que el bloque exista y sea visible; vaciar el array
+  lo oculta.
+- Las placeholders se generan desde SVG de marca: no llevan texto, así no se inventa una
+  etiqueta de producto.
+- `useOnScreen` se extrae de `Services.tsx` a `src/lib/useOnScreen.ts` para reutilizar el
+  stagger sin duplicar el hook.

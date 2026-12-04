@@ -1,5 +1,10 @@
 import { track } from '@vercel/analytics'
-import { trackHeroCtaClick, trackVideoClick, trackWhatsAppClick } from '../lib/analytics'
+import {
+  trackHeroCtaClick,
+  trackProductClick,
+  trackVideoClick,
+  trackWhatsAppClick,
+} from '../lib/analytics'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
@@ -14,7 +19,7 @@ describe('trackWhatsAppClick()', () => {
   })
 
   it('distingue las cuatro entradas a WhatsApp', () => {
-    const sources = ['about', 'contact', 'fab', 'service-modal'] as const
+    const sources = ['about', 'contact', 'fab', 'service-modal', 'products'] as const
     for (const source of sources) trackWhatsAppClick(source)
 
     expect(vi.mocked(track).mock.calls).toEqual(
@@ -35,6 +40,24 @@ describe('trackVideoClick()', () => {
     trackVideoClick('registros-akashicos')
     expect(track).toHaveBeenCalledWith('video_click', {
       service: 'registros-akashicos',
+    })
+  })
+})
+
+describe('trackProductClick()', () => {
+  it('registra el producto y su tipo', () => {
+    trackProductClick('jabon-artesanal', 'product')
+    expect(track).toHaveBeenCalledWith('product_click', {
+      product: 'jabon-artesanal',
+      kind: 'product',
+    })
+  })
+
+  it('distingue un combo de un producto', () => {
+    trackProductClick('combo-limpieza', 'combo')
+    expect(track).toHaveBeenCalledWith('product_click', {
+      product: 'combo-limpieza',
+      kind: 'combo',
     })
   })
 })

@@ -1,0 +1,186 @@
+.products {
+  background: var(--color-light);
+}
+
+/* The lead is the one long line in the section, so it gets a measure and a
+   balanced wrap instead of running the full 1000px container. */
+.lead {
+  max-width: 46ch;
+  margin: 0.75rem auto 0;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+/* The card is the link, so it carries the flex layout the anchor would not. */
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-warm-white);
+  border: 1px solid rgba(201, 154, 74, 0.35);
+  border-radius: 20px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(30px);
+  /* The section and the card are two near-whites, so the resting shadow is what
+     separates them before the pointer ever reaches the card. */
+  box-shadow: 0 4px 14px rgba(31, 15, 20, 0.06);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.6s ease;
+}
+
+.cardVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-primary-deep);
+  outline-offset: 3px;
+}
+
+/* The frame reserves the 4:5 shape, so a photograph that arrives in another
+   proportion is cropped instead of pushing the text of its card out of line. */
+.photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-deep);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.25rem;
+}
+
+.category {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent-deep);
+}
+
+.card h3 {
+  margin: 0.4rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.card p {
+  flex: 1;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* Same AA-safe rose as the Services hint: the brand rose alone sits at 4.53:1
+   on this background, right on the limit, and this one reaches 6.10:1. */
+.hint {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-primary-deep);
+  text-underline-offset: 3px;
+}
+
+.combos {
+  margin-top: 3rem;
+  padding: 1.75rem 1.25rem;
+  background: var(--color-warm-white);
+  border: 1px solid rgba(201, 154, 74, 0.45);
+  border-radius: 24px;
+}
+
+.combosTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.combosTitle::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 2px;
+  margin: 0.4rem auto 0;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+.combosLead {
+  max-width: 42ch;
+  margin: 0.5rem auto 0;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.comboCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+/* The promo reads as the same card with a stronger gold edge, not as another
+   kind of object: it is the same handmade thing, sold together. */
+.comboCards .card {
+  border-color: rgba(201, 154, 74, 0.6);
+}
+
+@media (min-width: 768px) {
+  .cards,
+  .comboCards {
+    gap: 1.75rem;
+  }
+
+  .cards {
+    margin-top: 2.5rem;
+  }
+
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(199, 58, 90, 0.15);
+    border-color: var(--color-primary);
+  }
+
+  .card:hover .photo img {
+    transform: scale(1.04);
+  }
+
+  .card:hover .hint {
+    text-decoration: underline;
+  }
+
+  .combos {
+    padding: 2.25rem 2rem;
+  }
+}

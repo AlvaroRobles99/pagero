@@ -41,6 +41,23 @@ export const WHATSAPP_MESSAGE_FAB =
   'Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.'
 
 /**
+ * First message for a product card. The title is interpolated without an
+ * article on purpose: "me interesa el Jabón" reads well but "me interesa el
+ * Velas" does not, and a card title already carries its own noun.
+ *
+ * Prices are never published on the site, so this message is also the quote:
+ * it tells Rocío exactly which product the person is asking about.
+ */
+export function productMessage(title: string): string {
+  return `Hola Rocío, me interesa ${title}. ¿Me contás cómo lo pido?`
+}
+
+/** Same shape for a promo combo, named as a combo so it is not read as a product. */
+export function comboMessage(title: string): string {
+  return `Hola Rocío, me interesa el combo ${title}. ¿Me contás cómo lo pido?`
+}
+
+/**
  * Arma un enlace profundo de WhatsApp, con el mensaje precargado si se pasa.
  *
  * La consulta `?text=` se omite por completo cuando no hay mensaje, porque un

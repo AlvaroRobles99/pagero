@@ -1,7 +1,7 @@
 import styles from './Footer.module.css'
 
 /**
- * The five sections of the page, in reading order rather than source order.
+ * The six sections of the page, in reading order rather than source order.
  *
  * Every one of these anchors already existed, but only #about was linked from
  * anywhere, so four sections were unreachable from the document itself. This
@@ -14,6 +14,7 @@ const SECTION_LINKS = [
   { href: '#about', label: 'Cómo empezar' },
   { href: '#reviews', label: 'Testimonios' },
   { href: '#services', label: 'Servicios' },
+  { href: '#productos', label: 'Productos' },
   { href: '#sobre-mi', label: 'Sobre mí' },
   { href: '#contact', label: 'Contacto' },
 ] as const

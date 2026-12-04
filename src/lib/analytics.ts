@@ -7,7 +7,7 @@ import { track } from '@vercel/analytics'
  * a pageview cannot: which call to action actually converts, and from which
  * section. They carry no personal data, only where the click happened.
  */
-export type WhatsAppSource = 'about' | 'contact' | 'fab' | 'service-modal'
+export type WhatsAppSource = 'about' | 'contact' | 'fab' | 'service-modal' | 'products'
 
 /** Records a click on any call to action that opens WhatsApp. */
 export function trackWhatsAppClick(source: WhatsAppSource): void {
@@ -26,4 +26,19 @@ export function trackHeroCtaClick(): void {
  */
 export function trackVideoClick(service: string): void {
   track('video_click', { service })
+}
+
+/** Distinguishes a single product from a promo combo in the same event. */
+export type ProductKind = 'product' | 'combo'
+
+/**
+ * Records which product card opened WhatsApp. `whatsapp_click` already says the
+ * section converted; this event answers the narrower question the section
+ * exists for: which product people ask about, and whether combos sell.
+ *
+ * The `id` is the product key from src/data/products.ts, never a price or
+ * anything personal.
+ */
+export function trackProductClick(product: string, kind: ProductKind): void {
+  track('product_click', { product, kind })
 }
