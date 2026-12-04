@@ -107,3 +107,14 @@ despues telas mando». Se eligió la de los tres productos en la mano al atardec
 nocturna y la de las dos velas iluminadas dejan el jabón en sombra. Las fotos de cada
 producto siguen siendo placeholder hasta que lleguen. Alt actualizado para describir la foto
 real.
+
+**L7 — Carrusel con las tres fotos y card a la mitad (o menos).** «quiero que uses las tres
+fotos que te pase como carrusel y hazlo mas chico almenos la mitad». El combo pasa a una card
+de 320px (antes la foto ocupaba el ancho del panel, ~950px → 1187px de alto) con un carrusel
+de tres vistas: conjunto al atardecer, detalle nocturno y momento en el camino. Puntos en
+lugar de flechas (son botones, llegan por teclado), deslizamiento en touch y sin
+auto-avance. El combo deja de ser un `<a>` entero: un botón dentro de un ancla es inválido,
+así que la card es un `<article>` y el único link es el CTA. `Combo.images` reemplaza a
+`image`; el convertidor deriva los ids desde los `src` declarados, así que un combo puede
+nombrar tres archivos sin lista aparte. Fotos: 111 KB, 65 KB y 54 KB. Evidencia:
+`typecheck` verde, 51 tests en los cuatro suites que tocan productos/App/copy, `build` OK.

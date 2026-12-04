@@ -45,7 +45,12 @@ export interface Combo {
   title: string
   /** What the combo is for. The "envío a todo el país" line lives in the section. */
   description: string
-  image: ProductImage
+  /**
+   * One photo per view, shown as a small carousel inside the card. A combo is
+   * three objects in one box, and a single frame never shows all of them well:
+   * the set, the detail and the moment each carry part of the offer.
+   */
+  images: readonly ProductImage[]
 }
 
 /** Visible label per category, in the reader's words. */
@@ -107,10 +112,22 @@ export const COMBOS: readonly Combo[] = [
     id: 'combo-limpieza',
     title: 'Combo Limpieza',
     description: 'Un jabón, una vela y un sahumerio: el ritual completo para empezar en casa.',
-    image: {
-      src: '/images/productos/combo-limpieza.webp',
-      ...PHOTO,
-      alt: 'Un jabón artesanal, una vela con pétalos y un atado de hierbas secas en la mano, al atardecer',
-    },
+    images: [
+      {
+        src: '/images/productos/combo-limpieza-1.webp',
+        ...PHOTO,
+        alt: 'Un jabón con el loto grabado, una vela con pétalos y un atado de hierbas en la mano, al atardecer',
+      },
+      {
+        src: '/images/productos/combo-limpieza-2.webp',
+        ...PHOTO,
+        alt: 'Dos velas encendidas con pétalos, el jabón con el loto grabado y un atado de hierbas en la mano, de noche',
+      },
+      {
+        src: '/images/productos/combo-limpieza-3.webp',
+        ...PHOTO,
+        alt: 'Dos velas encendidas en las manos, con el jabón y el atado de hierbas, sobre un camino al atardecer',
+      },
+    ],
   },
 ]

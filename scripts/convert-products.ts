@@ -32,7 +32,21 @@ const QUALITY = 78
 const MAX_BYTES = 120 * 1024
 
 const SOURCE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp'])
-const DECLARED_IDS = new Set([...PRODUCTS, ...COMBOS].map((item) => item.id))
+
+/** The file name a WebP carries, taken from the src the data file declares. */
+function imageId(src: string): string {
+  return src.slice(src.lastIndexOf('/') + 1, -'.webp'.length)
+}
+
+/**
+ * Every image the section shows, in data order. A combo owns one photo per
+ * view, so its carousel names three files while a product names one.
+ */
+const DECLARED_IMAGES = [
+  ...PRODUCTS.map((product) => product.image),
+  ...COMBOS.flatMap((combo) => combo.images),
+]
+const DECLARED_IDS = new Set(DECLARED_IMAGES.map((image) => imageId(image.src)))
 
 /** One lotus, drawn once and reused: the placeholders carry no text on purpose. */
 const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 1200 1500">
@@ -100,9 +114,9 @@ async function convertOriginals(): Promise<number> {
 
 async function writePlaceholders(): Promise<number> {
   const svg = Buffer.from(PLACEHOLDER_SVG)
-  console.log(`Writing ${DECLARED_IDS.size} placeholder(s) -> public/images/productos/`)
-  for (const item of [...PRODUCTS, ...COMBOS]) {
-    await writeWebp(svg, item.id)
+  console.log(`Writing ${DECLARED_IMAGES.length} placeholder(s) -> public/images/productos/`)
+  for (const image of DECLARED_IMAGES) {
+    await writeWebp(svg, imageId(image.src))
   }
   return finish()
 }

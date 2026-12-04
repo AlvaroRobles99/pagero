@@ -40,7 +40,7 @@ pageRo/
 │   │   ├── rocio-oraculos.webp  ← Retrato de Rocío con las cartas en la mano (Hero centro: 960×966, WebP q75, 81 KB)
 │   │   ├── rocio-tarot.webp     ← Rocío con las cartas en las manos sobre el mantel de tarot (card de Bio: 900×900, WebP q75, 78 KB)
 │   │   ├── rocio-playa.webp     ← Rocío de pie en la playa (Hero izquierda: 960×966, WebP q75, 40 KB)
-│   │   └── productos/           ← Una foto por producto y combo (1200×1500, WebP q78, ≤120 KB), escritas por `bun run convert:products`
+│   │   └── productos/           ← Una foto por producto y tres por combo (carrusel): 1200×1500, WebP q78, ≤120 KB, escritas por `bun run convert:products`
 │   ├── fonts/                  ← Fuentes de marca self-hosted (WOFF2 variable, subset latin — ver "Tipografía")
 │   │   ├── cormorant-garamond-latin.woff2        ← Cormorant Garamond variable 300–700 (37.640 B)
 │   │   ├── cormorant-garamond-italic-latin.woff2 ← Cormorant Garamond itálica variable 300–700 (39.260 B)
@@ -83,7 +83,7 @@ pageRo/
 │   │   ├── Lotus/               ← SVG decorativo de loto con rotación animada
 │   │   ├── Services/            ← Grid de 8 cards clickeables con stagger reveal + apertura de modal
 │   │   ├── ServiceModal/        ← Modal a pantalla completa con detalle del servicio y CTA WhatsApp
-│   │   ├── Products/            ← Cards de producto y bloque de combos: foto, categoría, descripción breve y un link a WhatsApp por card
+│   │   ├── Products/            ← Cards de producto y la card compacta de combos con carrusel de fotos: categoría, descripción breve y un link a WhatsApp
 │   │   ├── Reviews/             ← Carrusel de testimonios con corazón y contador
 │   │   ├── Contact/             ← Sección con botón de WhatsApp
 │   │   ├── WhatsAppFab/         ← Botón flotante de WhatsApp fijo en pantalla
@@ -232,8 +232,10 @@ Tres reglas sostienen esto:
 - **La card entera es un `<a>`**, no un botón con un CTA adentro: un producto tiene una sola acción, abrir WhatsApp, así que no hay un segundo click ni un modal. Los servicios sí abren modal porque tienen texto largo que leer
 - **No se publican precios.** El mensaje precargado (`productMessage()` y `comboMessage()` en `src/data/contact.ts`) nombra el producto y funciona como cotización. Un precio viejo en una card es peor que no tener precio, y por la misma razón `offers` sigue afuera del JSON-LD
 - La grilla es `auto-fit minmax(240px, 1fr)` y revela con stagger vía `useOnScreen()` (delay `index × 120ms`, que se limpia al terminar la entrada): el mismo hook que usan las cards de Services, ahora en `src/lib/useOnScreen.ts`
-- **Combos:** bloque debajo de la grilla, panel `warm-white` con borde dorado, `h3` «Combos» y la línea «Pensados para regalar o para empezar tu ritual. Se envían a todo el país.». Vive de `COMBOS`: vaciar el array oculta el bloque entero sin tocar el layout
-- Las fotos salen de `bun run convert:products` (ver "Fotos de producto"): 1200×1500, WebP q78, ≤120 KB, `loading="lazy"`, `width`/`height` declarados y `decoding="async"`
+- **Combos:** debajo de la grilla, un `h3` «Combos» y la línea «Pensados para regalar o para empezar tu ritual. Se envían a todo el país.». Vive de `COMBOS`: vaciar el array oculta el bloque entero sin tocar el layout
+- **La card del combo es chica a propósito (320px) y el combo se muestra como carrusel.** Un combo es tres objetos en una caja, y una sola foto nunca los muestra bien: la del atardecer tiene el conjunto, la nocturna el detalle y la del camino el momento, así que cada vista es un punto debajo de la foto. Las flechas se reemplazan por puntos, que son botones y llegan por teclado; en touch se desliza (`touch-action: pan-y` en el viewport, umbral de 40px). No auto-avanza: el movimiento de la página ya es suficiente
+- **El combo no puede ser un `<a>` entero** como la card de producto: los puntos del carrusel son botones y un botón dentro de un ancla es HTML inválido e inalcanzable. Por eso la card es un `<article>` y el único link es el CTA «Consultar por WhatsApp →», con `aria-label` que nombra el combo
+- Las fotos salen de `bun run convert:products` (ver "Fotos de producto"): 1200×1500, WebP q78, ≤120 KB, `loading="lazy"`, `width`/`height` declarados y `decoding="async"`. Un combo nombra un archivo por vista (`combo-limpieza-1.webp`…); el resto de sus fotos queda en `aria-hidden` hasta que se activa su punto
 - Cada click registra dos eventos: `whatsapp_click` con `source: 'products'` y `product_click` con `{ product, kind }`. El primero mantiene los productos dentro del embudo; el segundo dice qué producto —o qué combo— generó la consulta
 
 ### ServiceModal
@@ -532,14 +534,14 @@ El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cac
 
 Las fotos de `#productos` no se suben como salen del teléfono. Pasan por `bun run convert:products`, que recorta a 1200×1500 (4:5, `cover`), exporta WebP calidad 78 y termina con código 1 si algún archivo supera los 120 KB.
 
-1. Dejá los originales en `fotos-originales/productos/`, con el `id` del producto como nombre (`jabon-artesanal.jpg`, `vela-artesanal.png`…).
+1. Dejá los originales en `fotos-originales/productos/`, con el nombre del archivo WebP como nombre (`jabon-artesanal.jpg`, `vela-artesanal.png`…). Un combo lleva una foto por vista del carrusel, numeradas: `combo-limpieza-1.jpg`, `combo-limpieza-2.jpg`, `combo-limpieza-3.jpg`.
 2. Corré `bun run convert:products`.
-3. El resultado queda en `public/images/productos/<id>.webp`, que es exactamente lo que nombra `src/data/products.ts`.
+3. El resultado queda en `public/images/productos/<nombre>.webp`, que es exactamente lo que nombra `src/data/products.ts`. El script lee esos `src` para saber qué ids declara el sitio, así que no hay una segunda lista que mantener.
 
 Dos razones para el pipeline y no para la foto suelta:
 
 - **El recorte es acá, no en CSS.** Las fotos llegan en proporciones distintas; el recorte `cover` en el script garantiza que todas las cards tengan la misma forma. El CSS igual reserva `aspect-ratio: 4 / 5`, así que una foto cambiada a mano tampoco descuadra la grilla.
-- **El peso tiene un techo.** La sección está debajo del pliegue y las fotos son `lazy`, pero cuatro archivos de 400 KB igual se sienten en un teléfono.
+- **El peso tiene un techo.** La sección está debajo del pliegue y las fotos son `lazy`, pero seis archivos de 400 KB igual se sienten en un teléfono.
 
 `fotos-originales/` está en `.gitignore`: cada original pesa varios MB y no tiene por qué vivir en la historia del repo. Solo se versiona el WebP, y como `/images/*` se sirve con el default de Vercel (no `immutable`), reemplazar una foto con el mismo nombre se ve en la visita siguiente.
 

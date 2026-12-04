@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { track } from '@vercel/analytics'
 import Products from '../components/Products/Products'
 import { COMBOS, PRODUCTS } from '../data/products'
@@ -114,6 +114,46 @@ describe('Products', () => {
         expect(screen.getAllByText('Combo').length).toBeGreaterThan(0)
         expect(screen.getByText(combo.description)).toBeInTheDocument()
       }
+    })
+
+    it('muestra las fotos del combo en un carrusel con un punto por foto', () => {
+      const combo = COMBOS[0]
+      if (!combo) return
+
+      render(<Products />)
+      const carousel = screen.getByRole('region', { name: `Fotos de ${combo.title}` })
+      const dots = within(carousel).getAllByRole('button')
+
+      expect(dots).toHaveLength(combo.images.length)
+      expect(dots[0]).toHaveAttribute('aria-current', 'true')
+    })
+
+    it('cambia de foto al tocar un punto', () => {
+      const combo = COMBOS[0]
+      const second = combo?.images[1]
+      if (!combo || !second) return
+
+      render(<Products />)
+      const carousel = screen.getByRole('region', { name: `Fotos de ${combo.title}` })
+
+      fireEvent.click(
+        within(carousel).getByRole('button', { name: `Foto 2 de ${combo.images.length}` }),
+      )
+
+      expect(within(carousel).getByRole('img', { name: second.alt })).toBeInTheDocument()
+    })
+
+    it('deja el CTA del combo como link propio, fuera del carrusel', () => {
+      const combo = COMBOS[0]
+      if (!combo) return
+
+      render(<Products />)
+      const carousel = screen.getByRole('region', { name: `Fotos de ${combo.title}` })
+      const link = screen.getByRole('link', { name: `Consultar por WhatsApp: ${combo.title}` })
+
+      // A carousel needs buttons, and a button inside an anchor is invalid:
+      // the card is an article and the CTA is the only link.
+      expect(carousel.contains(link)).toBe(false)
     })
   })
 

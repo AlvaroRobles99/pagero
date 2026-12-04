@@ -46,8 +46,16 @@ describe('Copy de marca', () => {
   })
 
   it('los productos y combos no usan la palabra «trabajo»', () => {
-    for (const item of [...PRODUCTS, ...COMBOS]) {
-      expect(`${item.title} ${item.description} ${item.image.alt}`).not.toMatch(FORBIDDEN)
+    for (const product of PRODUCTS) {
+      const copy = `${product.title} ${product.description} ${product.image.alt}`
+      expect(copy).not.toMatch(FORBIDDEN)
+    }
+
+    for (const combo of COMBOS) {
+      const copy = [combo.title, combo.description, ...combo.images.map((image) => image.alt)].join(
+        ' ',
+      )
+      expect(copy).not.toMatch(FORBIDDEN)
     }
   })
 })

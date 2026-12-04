@@ -110,12 +110,10 @@
   text-underline-offset: 3px;
 }
 
+/* The combo is an add-on, not a fourth product row: one compact card, centered
+   at about a third of the width the old grid filled. */
 .combos {
   margin-top: 3rem;
-  padding: 1.75rem 1.25rem;
-  background: var(--color-warm-white);
-  border: 1px solid rgba(201, 154, 74, 0.45);
-  border-radius: 24px;
 }
 
 .combosTitle {
@@ -143,26 +141,144 @@
   line-height: 1.6;
 }
 
-.comboCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+.comboList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.25rem;
   margin-top: 1.5rem;
 }
 
-/* The promo reads as the same card with a stronger gold edge, not as another
-   kind of object: it is the same handmade thing, sold together. */
-.comboCards .card {
-  border-color: rgba(201, 154, 74, 0.6);
+/* Same handmade object as a product card, sold together: same card language in
+   a narrower frame, with a stronger gold edge so the promo reads as a bundle. */
+.comboCard {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--color-warm-white);
+  border: 1px solid rgba(201, 154, 74, 0.55);
+  border-radius: 20px;
+  box-shadow: 0 6px 22px rgba(31, 15, 20, 0.08);
+}
+
+.carousel {
+  position: relative;
+}
+
+.viewport {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-deep);
+  /* Same contract as the Reviews carousel: the gesture owns the horizontal
+     axis, the page keeps scrolling vertically. */
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.slide {
+  min-width: 100%;
+  height: 100%;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The dots sit on the photograph itself, so they carry their own shadow instead
+   of a scrim: the photo keeps its color and the marks stay legible on a bright
+   sunset as well as on the night shot. */
+.dots {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.2rem;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 1px 2px rgba(31, 15, 20, 0.7));
+}
+
+/* A 7px mark is impossible to hit with a thumb, so the button is 24px and the
+   visible dot is the pseudo-element inside it. */
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 250, 252, 0.55);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.dotActive::after {
+  width: 18px;
+  background: var(--color-warm-white);
+}
+
+/* Over a photograph the global gold ring disappears: the white ring drawn
+   inside the button stays visible on both the bright sky and the dark frame. */
+.dot:focus-visible {
+  outline: 2px solid var(--color-warm-white);
+  outline-offset: -2px;
+  border-radius: 999px;
+}
+
+.comboBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.25rem;
+  text-align: center;
+}
+
+.comboCard h3 {
+  margin: 0.35rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.comboCard p {
+  flex: 1;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* An inline link ignores the vertical margin, and the CTA has to sit apart from
+   the description. */
+.comboCard .hint {
+  display: inline-block;
+}
+
+.hint:hover {
+  text-decoration: underline;
 }
 
 @media (min-width: 768px) {
-  .cards,
-  .comboCards {
-    gap: 1.75rem;
-  }
-
   .cards {
+    gap: 1.75rem;
     margin-top: 2.5rem;
   }
 
@@ -178,9 +294,5 @@
 
   .card:hover .hint {
     text-decoration: underline;
-  }
-
-  .combos {
-    padding: 2.25rem 2rem;
   }
 }

@@ -37,7 +37,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/components/About/` | About section: how the process starts + module CSS |
 | `src/components/Bio/` | Horizontal bio card with Rocío's portrait and story + module CSS |
 | `src/components/Services/` | Services cards + module CSS |
-| `src/components/Products/` | Product cards and the combos block: photo, category, short description, one WhatsApp link per card + module CSS |
+| `src/components/Products/` | Product cards and the compact combos card: photo, category, short description, one WhatsApp link per card, plus the combo carousel + module CSS |
 | `src/components/Reviews/` | Reviews carousel: arrows on desktop, swipe on touch, auto-advance + module CSS |
 | `src/components/Contact/` | Contact section: invitation, location/modality line, WhatsApp CTA, social links + module CSS |
 | `src/components/Footer/` | Footer with the section nav, year + module CSS |
@@ -55,7 +55,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `scripts/fonts/` | Brand TTFs, used only by the OG generator |
 | `public/fonts/` | Self-hosted brand fonts, WOFF2 variable + latin subset (`cormorant-garamond-latin.woff2`, `cormorant-garamond-italic-latin.woff2`, `figtree-latin.woff2`) |
 | `public/images/` | Static assets (`agenda-cuarzos.webp`, `logo.png`, the three hero photographs, `rocio-tarot.webp` for the bio card, generated `og-image.png`) |
-| `public/images/productos/` | One 1200×1500 WebP per product and combo, written by `bun run convert:products`; the file name is the item `id` |
+| `public/images/productos/` | One 1200×1500 WebP per photograph, written by `bun run convert:products`: one per product, one per combo carousel view (`combo-limpieza-1`, `-2`, `-3`); the file name is the image id |
 | `public/favicon.ico`, `public/favicon-16x16.png`, `public/favicon-32x32.png`, `public/android-chrome-192x192.png`, `public/android-chrome-512x512.png` | Tab/PWA icon set — static files supplied as-is, not generated |
 | `public/apple-touch-icon.png` | 180×180 iOS home-screen icon (iOS does not accept SVG here); static file |
 | `public/site.webmanifest` | PWA manifest: brand name, deep theme/background `#1f0f14`, android icons |
@@ -83,10 +83,10 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 
 ## Products
 
-- `#productos` sits between Services and Bio. Each card is one `<a>` to `wa.me`: a product has exactly one action, so the card is the target instead of a smaller button inside it. There is no modal — unlike a service, a product has no long copy behind a second click.
+- `#productos` sits between Services and Bio. A product card is one `<a>` to `wa.me`: a product has exactly one action, so the card is the target instead of a smaller button inside it. There is no modal — unlike a service, a product has no long copy behind a second click. The combo is the exception: its photo carousel needs buttons, and interactive content inside an anchor is invalid, so the combo is an `<article>` and only its CTA is the link. The combo card is also deliberately narrow (`320px`): it is an add-on, not a fourth product row.
 - Data lives in `src/data/products.ts` (`PRODUCTS`, `COMBOS`, `CATEGORY_LABEL`). Adding a product means one entry there plus its WebP; the grid, the WhatsApp message and the tests read from it. An empty `COMBOS` hides the whole promo block without touching the layout.
 - **No prices are published.** The card says «Consultar por WhatsApp» and the prefilled message is the quote. A price that goes stale on a card is worse than no price, and the same reason keeps `offers` out of the JSON-LD.
-- **Photos go through `bun run convert:products`, never raw.** Output is 1200×1500 (4:5, `cover`), WebP quality 78, 120 KB max. Originals stay in `fotos-originales/`, which is git-ignored. The card frame reserves `aspect-ratio: 4 / 5`, so an off-proportion photo is cropped instead of breaking the row.
+- **Photos go through `bun run convert:products`, never raw.** Output is 1200×1500 (4:5, `cover`), WebP quality 78, 120 KB max. Originals stay in `fotos-originales/`, which is git-ignored. The card frame reserves `aspect-ratio: 4 / 5`, so an off-proportion photo is cropped instead of breaking the row. A combo names one file per carousel view (`combo-limpieza-1.jpg` → `combo-limpieza-1.webp`); the script reads the declared `src` values, so it needs no manual id list.
 - `src/tests/products-images.test.ts` fails if a declared `src` is missing, is not a real WebP, or exceeds the budget: a broken card is otherwise silent in the browser.
 
 ## MCP
