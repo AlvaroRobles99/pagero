@@ -44,7 +44,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/data/contact.ts` | WhatsApp number constants, the prefilled first messages and the `whatsappLink()` helper (single source of truth) |
 | `src/data/hero.ts` | `HERO_PHOTOS` (the hero tríptico) + `LCP_PHOTO`, the frame the `index.html` image preload must name |
 | `src/lib/analytics.ts` | Custom conversion events: `trackWhatsAppClick()` names which CTA opened WhatsApp, `trackHeroCtaClick()` watches the hero's scroll CTA, `trackVideoClick()` records which service's external video was opened |
-| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload and `inline-css.test.ts` for the inlined stylesheet |
+| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet and `gtm.test.ts` for the Google Tag Manager container |
 | `scripts/generate-og.ts` | Builds the 1200×630 share image (inline SVG → PNG via resvg) |
 | `scripts/inline-css.ts` | Vite build plugin: inlines the single stylesheet into the HTML `<style>` and stops emitting the file, so the CSS is not a render-blocking request |
 | `scripts/fonts/` | Brand TTFs, used only by the OG generator |

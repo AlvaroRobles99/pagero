@@ -3,6 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--
+      Google Tag Manager. The container carries the GA4 configuration tag
+      (destination G-CS1CSY0TRQ) and fires it on gtm.init, so this snippet is
+      the whole install: with no container on the page the property received
+      nothing, which is why the data stream reported no traffic at all.
+
+      async is not optional. The site dropped Google Fonts over exactly this
+      cost — a third-party request on the render path — so the loader is
+      appended with async: true and never blocks the first paint. It is the only
+      third-party script on the page.
+
+      The gtm.js event goes into dataLayer BEFORE the loader, not after: the
+      container keys its enhanced-measurement page_view on that event and needs
+      to find it already there when it initializes.
+
+      There is no <noscript> iframe on purpose. This is a client-rendered SPA:
+      without JavaScript the visitor sees an empty #root, so counting that hit
+      would record visits that never happened.
+
+      src/tests/gtm.test.ts fails if the container id drifts from GTM-K4GX5NLJ,
+      if a second Google tag is added (the classic way to count every pageview
+      twice), or if the loader stops being async.
+    -->
+    <script>
+      window.dataLayer = window.dataLayer || []
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
+      const gtmLoader = document.createElement('script')
+      gtmLoader.async = true
+      gtmLoader.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K4GX5NLJ'
+      document.head.appendChild(gtmLoader)
+    </script>
+
     <title>Tarot y limpiezas energéticas en San Rafael, Mendoza | Sanarse</title>
     <meta
       name="description"

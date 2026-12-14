@@ -103,6 +103,7 @@ pageRo/
 │       ├── deploy.test.tsx      ← Guard de `vercel.json`: qué se cachea immutable y qué no
 │       ├── lcp.test.tsx         ← Guard del LCP: el preload de imagen coincide con `LCP_PHOTO` y no lleva `crossorigin`
 │       ├── inline-css.test.ts   ← Guard del CSS inline: el `<link>` se reemplaza por `<style>` y el plugin sigue enchufado en Vite
+│       ├── gtm.test.ts          ← Guard de la etiqueta de Google: un solo contenedor, loader async y sin segundo tag de Google
 │       └── copy.test.tsx        ← Guard de la regla de copy: sin la palabra «trabajo»
 ├── .github/
 │   └── workflows/
@@ -381,6 +382,20 @@ Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click`
 > **Los eventos custom de Vercel Web Analytics son de los planes Pro y Enterprise.** En el plan gratuito los pageviews se registran igual, pero `track()` no aparece en el dashboard. El código es correcto y no rompe nada: los eventos quedan invisibles hasta que el proyecto esté en un plan que los soporte.
 
 `src/tests/analytics.test.ts` fija el nombre del evento y sus propiedades, y cada test de componente verifica que su CTA registre la fuente correcta, así que un CTA nuevo sin instrumentar se nota.
+
+### Google Analytics (GA4) vía Tag Manager
+
+GA4 no se instala con un snippet `gtag.js` escrito a mano: vive dentro de un contenedor de **Google Tag Manager**, `GTM-K4GX5NLJ`, y `index.html` solo carga ese contenedor. Adentro hay una etiqueta de Google con el destino **`G-CS1CSY0TRQ`** que dispara en `gtm.init`; por eso el snippet es todo el install. Antes de que existiera, el flujo de datos «sanarseconro» mostraba «No se han recibido datos durante las últimas 48 horas»: no era un problema de la propiedad, era que nadie cargaba el contenedor. El contenedor es público —`https://www.googletagmanager.com/gtm.js?id=GTM-K4GX5NLJ` responde con su configuración completa—, así que el `G-` se puede verificar sin abrir la cuenta.
+
+Tres decisiones sostienen esto:
+
+1. **El loader es `async`.** El sitio eliminó Google Fonts justamente por un tercero en el camino crítico, así que GTM se agrega con `async: true` y es el único script de terceros de la página.
+2. **El evento `gtm.js` se encola antes del loader.** El contenedor engancha ahí su `page_view` de medición mejorada; si el evento no está en `dataLayer` cuando el contenedor arranca, esa vista no se dispara.
+3. **No hay iframe `<noscript>`.** La página es una SPA: sin JavaScript la visitante ve un `#root` vacío. Contar ese hit sería registrar visitas que nunca ocurrieron.
+
+`src/tests/gtm.test.ts` es el guard: falla si el id del contenedor cambia, si se agrega un segundo tag de Google —la forma clásica de contar cada pageview dos veces— o si el loader deja de ser `async`.
+
+GA4 reporta menos visitas que Vercel Analytics, y no es un bug: los bloqueadores matan `googletagmanager.com` y esas visitas nunca llegan. Los eventos de conversión de `src/lib/analytics.ts` siguen viviendo solo en Vercel; llevarlos a GA4 es un paso aparte, porque exige empujarlos al `dataLayer` y crearlos en la propiedad.
 
 ## TypeScript
 
