@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/AlvaroRobles99/pagero/compare/v1.4.0...v1.5.0) (2026-12-03)
+
+
+### Features
+
+* **services:** link the Registros Akashicos reel to Instagram ([#67](https://github.com/AlvaroRobles99/pagero/issues/67)) ([6c297f9](https://github.com/AlvaroRobles99/pagero/commit/6c297f9dc347b7fbc424674d76c04cb09644a75d))
+
 ## [1.4.0](https://github.com/AlvaroRobles99/pagero/compare/v1.3.0...v1.4.0) (2026-12-02)
 
 
