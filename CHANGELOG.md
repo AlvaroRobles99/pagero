@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/AlvaroRobles99/pagero/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+
+### Features
+
+* **analytics:** load the GA4 container from Google Tag Manager ([ce696e8](https://github.com/AlvaroRobles99/pagero/commit/ce696e8084bcd85d5154bfbc791d287c7842795f))
+* **analytics:** load the GA4 container from Google Tag Manager ([c833dca](https://github.com/AlvaroRobles99/pagero/commit/c833dcadbbbe192450d322e2b5621b34e327dc63))
+
 ## [1.5.0](https://github.com/AlvaroRobles99/pagero/compare/v1.4.0...v1.5.0) (2026-12-03)
 
 
