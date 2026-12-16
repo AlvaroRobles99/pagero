@@ -36,12 +36,19 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
-  it('ordena Testimonios antes de Servicios y la bio debajo de Servicios', () => {
+  it('ordena las secciones del cuerpo en el orden de lectura', () => {
     const { container } = render(<App />)
     const ids = Array.from(container.querySelectorAll('main section[id]')).map(
       (section) => section.id
     )
 
-    expect(ids).toEqual(['about', 'reviews', 'services', 'sobre-mi', 'contact'])
+    expect(ids).toEqual([
+      'about',
+      'reviews',
+      'services',
+      'sobre-mi',
+      'preguntas',
+      'contact',
+    ])
   })
 })

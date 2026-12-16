@@ -30,6 +30,9 @@ export default function Hero() {
         <p className={styles.tagline}>
           Rocío Durazno — terapeuta holística y escucha sin juicio
         </p>
+        <p className={styles.outcome}>
+          Para soltar lo que pesa y volver a decidir con calma.
+        </p>
         <a href="#about" className={shared.btnPrimary} onClick={trackHeroCtaClick}>
           Comenzar
         </a>

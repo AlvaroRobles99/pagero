@@ -59,7 +59,7 @@ pageRo/
 │   └── fonts/                  ← TTFs de marca, usados solo por el generador OG
 ├── src/
 │   ├── main.tsx                ← Entry point de React
-│   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Bio → Contacto, con divisores Lotus; después el footer
+│   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Bio → Preguntas frecuentes → Contacto, con divisores Lotus; después el footer
 │   ├── App.module.css          ← Estilos de layout compartidos (.section, .container, h2)
 │   ├── index.css               ← CSS reset + variables globales (colores, fuentes, prefers-reduced-motion) + los `@font-face` self-hosted
 │   ├── shared.module.css       ← .btnPrimary (botón reutilizable)
@@ -71,6 +71,7 @@ pageRo/
 │   │   ├── hero.ts              ← Array `HERO_PHOTOS` del tríptico + `LCP_PHOTO` (la foto que el preload de `index.html` debe nombrar)
 │   │   └── social.ts            ← Array `SOCIAL_LINKS` (id, name, url, icon) de las tres redes
 │   ├── lib/
+│   │   ├── useOnScreen.ts       ← Hook de aparición al scrollear: revela una card una vez y deja de observar; lo usa la grid de Services
 │   │   └── analytics.ts         ← Eventos de conversión: qué CTA abrió WhatsApp y desde qué sección
 │   ├── components/
 │   │   ├── Hero/                ← Header full-viewport con tríptico de fotos + CTA
@@ -80,6 +81,7 @@ pageRo/
 │   │   ├── Services/            ← Grid de 8 cards clickeables con stagger reveal + apertura de modal
 │   │   ├── ServiceModal/        ← Modal a pantalla completa con detalle del servicio y CTA WhatsApp
 │   │   ├── Reviews/             ← Carrusel de testimonios con corazón y contador
+│   │   ├── Faq/                 ← Seis preguntas frecuentes (manejo de objeciones) + CTA blando
 │   │   ├── Contact/             ← Sección con botón de WhatsApp
 │   │   ├── WhatsAppFab/         ← Botón flotante de WhatsApp fijo en pantalla
 │   │   └── Footer/              ← Footer con copyright y año dinámico
@@ -93,6 +95,7 @@ pageRo/
 │       ├── Services.test.tsx
 │       ├── ServiceModal.test.tsx
 │       ├── Reviews.test.tsx
+│       ├── Faq.test.tsx
 │       ├── Contact.test.tsx
 │       ├── Footer.test.tsx
 │       ├── WhatsAppFab.test.tsx
@@ -183,6 +186,7 @@ Tres reglas sostienen esto:
 - **«abrecaminos» va en una palabra**, y con ella se desambigua: en la lista, «y abre caminos» se lee como verbo. Los tres testimonios de `src/data/reviews.ts` escriben «abre caminos» y se quedan así, porque son citas textuales de clientas
 - **La escala del `h1` es otra a propósito:** `clamp(1.9rem, 5.5vw, 3.1rem)` con `max-width: 16em` y `text-wrap: balance`. La frase tiene 42 caracteres y los pone en dos líneas; el `clamp(2.8rem, 12vw, 5rem)` anterior estaba calculado para una palabra de siete letras y se comía el viewport
 - La tagline cierra con el nombre y el modo —«Rocío Durazno — terapeuta holística y escucha sin juicio»— porque la enumeración de servicios se mudó al `h1` y repetirla era decir lo mismo dos veces en la misma pantalla
+- Debajo de la tagline, una línea de resultado —«Para soltar lo que pesa y volver a decidir con calma.»— en Cormorant itálica (la misma tipografía de la tagline) y en `--color-accent` (la tagline va en `--color-warm-white`): la tagline nombra a la persona y el `h1` la oferta; esta línea dice para qué sirve, antes de que la visitante decida si sigue leyendo
 - **La oferta se dice una sola vez en toda la página.** Antes la misma frase era también el eyebrow de Services (`Services.tsx`); se quitó. `App.test.tsx` falla si vuelve a aparecer dos veces
 - Animación `fadeInUp` en el contenido al cargar
 - **Sin logo:** el logo flotaba sobre las caras y competía con ellas; ahora firma la sección de Contacto (ver abajo)
@@ -242,6 +246,13 @@ Tres reglas sostienen esto:
 - Link al pie "Ver más testimonios en Instagram", con el href de `TESTIMONIALS_HIGHLIGHT` (única fuente de verdad), `target="_blank"` y `rel="noopener noreferrer"`
 - `prefers-reduced-motion` respetado
 - Flechas ocultas en mobile (≤600px), donde el carrusel se maneja **deslizando**: el gesto horizontal es la única forma de recorrer los doce testimonios en un teléfono, y sin él el único avance posible era el automático de 6s. Un gesto vertical es scroll y no cambia de cita; un desplazamiento menor a 50px es un toque. `touch-action: pan-y` en el viewport le entrega el eje horizontal al manejador y conserva el scroll vertical
+
+### Preguntas frecuentes
+- Sección `#preguntas` entre Bio y Contacto, con fondo `--color-light`: Bio es `deep` y Contacto `warm-white`, así las tres no se funden
+- `h2` «Preguntas frecuentes» y una lista de definiciones (`dl`) con **seis preguntas** que atajan las dudas que frenan el primer mensaje: qué es una limpieza energética, si hace falta creer en algo, si se puede a distancia, qué incluye una sesión, cómo se agenda y cuánto cuesta
+- Las respuestas usan **solo datos ya publicados** (la evaluación energética incluida en el valor, presencial en San Rafael, Mendoza + a distancia por WhatsApp, la escucha sin juicio). Los precios y las duraciones quedan para la conversación: no se inventan acá
+- Cierra con un **CTA blando**: «¿Te quedó otra duda? Escribime sin compromiso.» y el botón de WhatsApp con `WHATSAPP_MESSAGE_FAQ`, una consulta en vez de una reserva. Registra `whatsapp_click` con `source: 'faq'`. Es un segundo camino para quien no está listo para agendar; el CTA principal sigue siendo WhatsApp en Contacto
+- Entra a `copy.test.tsx` (sin «trabajo» ni derivados) y a `Faq.test.tsx` (título, ancla, seis preguntas, link con mensaje propio y evento)
 
 ### Contact
 - Sección con fondo `--color-warm-white`, ancla `#contact` (se conserva aunque el título visible cambie)
@@ -373,11 +384,13 @@ Object.defineProperty(window, 'IntersectionObserver', {
 
 | Evento | Cuándo | Propiedad |
 |---|---|---|
-| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab` o `service-modal` |
+| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab`, `service-modal` o `faq` |
 | `hero_cta_click` | Click en «Comenzar» del Hero, que scrollea a `#about` | `target`: `about` |
 | `video_click` | Click en «Ver el video en Instagram» de un servicio | `service`: el `id` del servicio (`registros-akashicos`) |
 
 Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp. `video_click` responde si alguien abre el reel cuando el video se redirige en vez de reproducirse en la página.
+
+**Cada evento se empuja además al `dataLayer` de GTM** (`pushToDataLayer` en `analytics.ts`), con la misma forma `{ event, ...propiedades }`, para que GA4 lo reciba aunque Vercel esté en plan gratuito. El `dataLayer` lo inicializa el snippet de `index.html`; si no existe (tests, otro entorno) el push es un no-op. El `source: 'faq'` es el que justifica la sección de preguntas: dice si la consulta entró por ahí y no por Contacto.
 
 > **Los eventos custom de Vercel Web Analytics son de los planes Pro y Enterprise.** En el plan gratuito los pageviews se registran igual, pero `track()` no aparece en el dashboard. El código es correcto y no rompe nada: los eventos quedan invisibles hasta que el proyecto esté en un plan que los soporte.
 
@@ -395,7 +408,7 @@ Tres decisiones sostienen esto:
 
 `src/tests/gtm.test.ts` es el guard: falla si el id del contenedor cambia, si se agrega un segundo tag de Google —la forma clásica de contar cada pageview dos veces— o si el loader deja de ser `async`.
 
-GA4 reporta menos visitas que Vercel Analytics, y no es un bug: los bloqueadores matan `googletagmanager.com` y esas visitas nunca llegan. Los eventos de conversión de `src/lib/analytics.ts` siguen viviendo solo en Vercel; llevarlos a GA4 es un paso aparte, porque exige empujarlos al `dataLayer` y crearlos en la propiedad.
+GA4 reporta menos visitas que Vercel Analytics, y no es un bug: los bloqueadores matan `googletagmanager.com` y esas visitas nunca llegan. Los eventos de conversión de `src/lib/analytics.ts` ya se empujan al `dataLayer` (ver "Medición"); para que aparezcan en GA4 falta **un paso manual en el contenedor GTM**: crear tres etiquetas «GA4 Event» que disparen con el evento personalizado `whatsapp_click`, `hero_cta_click` y `video_click`, y tres variables de capa de datos para sus propiedades (`source`, `target`, `service`). Hasta que se creen, el `dataLayer` los recibe y GA4 no los reporta.
 
 ## TypeScript
 
@@ -555,6 +568,7 @@ Por eso **ningún CTA llama `whatsappLink()` pelado**: cada uno pasa un primer m
 | Contacto | `WHATSAPP_MESSAGE_CONTACT` | «Hola Rocío, te escribo desde la web. Me gustaría coordinar una sesión.» |
 | Botón flotante | `WHATSAPP_MESSAGE_FAB` | «Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.» |
 | Modal de servicio | *(se arma con el título)* | «Hola Rocío, me interesa `<servicio>`. ¿Me contás cómo funciona?» |
+| Preguntas frecuentes | `WHATSAPP_MESSAGE_FAQ` | «Hola Rocío, te escribo desde la web. Me quedó una duda y quería consultarte.» |
 
 Los mensajes respetan la regla de copy: sin emojis y sin la palabra «trabajo».
 

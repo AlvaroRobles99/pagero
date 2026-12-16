@@ -107,10 +107,25 @@
 .tagline {
   font-family: var(--font-display);
   font-size: clamp(1rem, 3vw, 1.15rem);
-  color: var(--color-accent);
-  margin-bottom: 2.5rem;
+  color: var(--color-warm-white);
+  margin-bottom: 0.75rem;
   font-style: italic;
   text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* The tagline names the person; this line names the outcome, so a cold visitor
+   reads what the practice is, who offers it and what it is for before the
+   button. Both lines share the display face and the italic, so they read as one
+   block under the title; the gold separates them from it. */
+.outcome {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 3vw, 1.2rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-accent);
+  max-width: 26em;
+  margin: 0 auto 2.2rem;
+  text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.35);
 }
 
 @keyframes fadeInUp {

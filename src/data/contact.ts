@@ -40,6 +40,10 @@ export const WHATSAPP_MESSAGE_CONTACT =
 export const WHATSAPP_MESSAGE_FAB =
   'Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.'
 
+/** First message for the FAQ's soft CTA: a question, not a booking. */
+export const WHATSAPP_MESSAGE_FAQ =
+  'Hola Rocío, te escribo desde la web. Me quedó una duda y quería consultarte.'
+
 /**
  * Arma un enlace profundo de WhatsApp, con el mensaje precargado si se pasa.
  *

@@ -1,34 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import { useRef, useState } from 'react'
 import services from '../../data/services'
 import type { Service } from '../../data/services'
 import ServiceModal from '../ServiceModal/ServiceModal'
+import { useOnScreen } from '../../lib/useOnScreen'
 import appStyles from '../../App.module.css'
 import styles from './Services.module.css'
-
-function useOnScreen(ref: RefObject<HTMLDivElement | null>) {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true)
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.15 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [ref])
-
-  return visible
-}
 
 interface ServiceCardProps {
   service: Service

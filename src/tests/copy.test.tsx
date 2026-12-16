@@ -5,6 +5,7 @@ import Bio from '../components/Bio/Bio'
 import Contact from '../components/Contact/Contact'
 import Footer from '../components/Footer/Footer'
 import Hero from '../components/Hero/Hero'
+import Faq from '../components/Faq/Faq'
 import Services from '../components/Services/Services'
 import services from '../data/services'
 
@@ -20,6 +21,7 @@ const FORBIDDEN = /trabaj/i
 
 const sections: ReadonlyArray<{ name: string; Section: () => ReactElement }> = [
   { name: 'Sobre mí', Section: About },
+  { name: 'Preguntas frecuentes', Section: Faq },
   { name: 'Biografía', Section: Bio },
   { name: 'Servicios', Section: Services },
   { name: 'Contacto', Section: Contact },
@@ -41,4 +43,5 @@ describe('Copy de marca', () => {
       expect(copy).not.toMatch(FORBIDDEN)
     }
   })
+
 })

@@ -5,6 +5,7 @@ import About from './components/About/About'
 import Reviews from './components/Reviews/Reviews'
 import Services from './components/Services/Services'
 import Bio from './components/Bio/Bio'
+import Faq from './components/Faq/Faq'
 import Contact from './components/Contact/Contact'
 import Footer from './components/Footer/Footer'
 import WhatsAppFab from './components/WhatsAppFab/WhatsAppFab'
@@ -23,6 +24,8 @@ export default function App() {
         <Services />
         <Lotus size={36} className={appStyles.dividerLotus} />
         <Bio />
+        <Lotus size={36} className={appStyles.dividerLotus} />
+        <Faq />
         <Lotus size={36} className={appStyles.dividerLotus} />
         <Contact />
       </main>

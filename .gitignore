@@ -33,6 +33,10 @@ opencode.json
 .cache
 *.tsbuildinfo
 
+# Local original photographs kept outside version control: they are megabytes
+# each and are not part of the site build.
+fotos-originales/
+
 # IntelliJ based IDEs
 .idea
 
