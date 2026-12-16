@@ -107,7 +107,7 @@
 .tagline {
   font-family: var(--font-display);
   font-size: clamp(1rem, 3vw, 1.15rem);
-  color: var(--color-accent);
+  color: var(--color-warm-white);
   margin-bottom: 0.75rem;
   font-style: italic;
   text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.3);
@@ -121,7 +121,7 @@
   font-size: clamp(0.98rem, 2.6vw, 1.12rem);
   font-weight: 400;
   line-height: 1.5;
-  color: var(--color-warm-white);
+  color: var(--color-accent);
   max-width: 26em;
   margin: 0 auto 2.2rem;
   text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.35);

@@ -186,7 +186,7 @@ Tres reglas sostienen esto:
 - **«abrecaminos» va en una palabra**, y con ella se desambigua: en la lista, «y abre caminos» se lee como verbo. Los tres testimonios de `src/data/reviews.ts` escriben «abre caminos» y se quedan así, porque son citas textuales de clientas
 - **La escala del `h1` es otra a propósito:** `clamp(1.9rem, 5.5vw, 3.1rem)` con `max-width: 16em` y `text-wrap: balance`. La frase tiene 42 caracteres y los pone en dos líneas; el `clamp(2.8rem, 12vw, 5rem)` anterior estaba calculado para una palabra de siete letras y se comía el viewport
 - La tagline cierra con el nombre y el modo —«Rocío Durazno — terapeuta holística y escucha sin juicio»— porque la enumeración de servicios se mudó al `h1` y repetirla era decir lo mismo dos veces en la misma pantalla
-- Debajo de la tagline, una línea de resultado —«Para soltar lo que pesa y volver a decidir con calma.»— en la tipografía de cuerpo y en `--color-warm-white`: la tagline nombra a la persona y el `h1` la oferta; esta línea dice para qué sirve, antes de que la visitante decida si sigue leyendo
+- Debajo de la tagline, una línea de resultado —«Para soltar lo que pesa y volver a decidir con calma.»— en la tipografía de cuerpo y en `--color-accent` (la tagline va en `--color-warm-white`): la tagline nombra a la persona y el `h1` la oferta; esta línea dice para qué sirve, antes de que la visitante decida si sigue leyendo
 - **La oferta se dice una sola vez en toda la página.** Antes la misma frase era también el eyebrow de Services (`Services.tsx`); se quitó. `App.test.tsx` falla si vuelve a aparecer dos veces
 - Animación `fadeInUp` en el contenido al cargar
 - **Sin logo:** el logo flotaba sobre las caras y competía con ellas; ahora firma la sección de Contacto (ver abajo)
