@@ -39,6 +39,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/components/Services/` | Services cards + module CSS |
 | `src/components/Products/` | Product cards and the compact combos card: photo, category, short description, one WhatsApp link per card, plus the combo carousel + module CSS |
 | `src/components/Reviews/` | Reviews carousel: arrows on desktop, swipe on touch, auto-advance + module CSS |
+| `src/components/Faq/` | Preguntas frecuentes: six objection-handling Q&As + soft WhatsApp CTA (`faq` source) + module CSS |
 | `src/components/Contact/` | Contact section: invitation, location/modality line, WhatsApp CTA, social links + module CSS |
 | `src/components/Footer/` | Footer with the section nav, year + module CSS |
 | `src/components/WhatsAppFab/` | Fixed WhatsApp button pinned to the viewport corner + module CSS |
@@ -47,8 +48,8 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/data/products.ts` | `PRODUCTS`, `COMBOS` and `CATEGORY_LABEL` of the `#productos` section; each `id` is also the name of the WebP. No prices, no stock, no variants |
 | `src/data/hero.ts` | `HERO_PHOTOS` (the hero tríptico) + `LCP_PHOTO`, the frame the `index.html` image preload must name |
 | `src/lib/useOnScreen.ts` | `useOnScreen()`: reveals an element the first time it enters the viewport; shared by the Services and Products cards |
-| `src/lib/analytics.ts` | Custom conversion events: `trackWhatsAppClick()` names which CTA opened WhatsApp (including `products`), `trackHeroCtaClick()` watches the hero's scroll CTA, `trackVideoClick()` records which service's external video was opened, `trackProductClick()` records which product or combo was asked for |
-| `src/tests/` | Vitest suites, one per component + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `products-images.test.ts` for the product photos, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet and `gtm.test.ts` for the Google Tag Manager container |
+| `src/lib/analytics.ts` | Custom conversion events, each sent to Vercel `track()` **and** pushed to GTM's `window.dataLayer` for GA4: `trackWhatsAppClick()` names which CTA opened WhatsApp (including `products` and `faq`), `trackHeroCtaClick()` watches the hero's scroll CTA, `trackVideoClick()` records which service's external video was opened, `trackProductClick()` records which product or combo was asked for |
+| `src/tests/` | Vitest suites, one per component (including `Faq.test.tsx`) + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `products-images.test.ts` for the product photos, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet and `gtm.test.ts` for the Google Tag Manager container |
 | `scripts/generate-og.ts` | Builds the 1200×630 share image (inline SVG → PNG via resvg) |
 | `scripts/convert-products.ts` | Product photos → 1200×1500 WebP cards (sharp); `--placeholders` regenerates the brand placeholders |
 | `scripts/inline-css.ts` | Vite build plugin: inlines the single stylesheet into the HTML `<style>` and stops emitting the file, so the CSS is not a render-blocking request |
@@ -118,7 +119,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 ## WhatsApp number
 
 - `src/data/contact.ts` is the **single source of truth**. `About.tsx`, `Contact.tsx`, `ServiceModal.tsx` and `WhatsAppFab.tsx` all build their href with `whatsappLink()`; `Hero.tsx` is the one CTA that scrolls instead of opening WhatsApp. Never hardcode the number anywhere else.
-- **Every WhatsApp CTA prefills its first message.** An empty chat makes the visitor invent the opening line right at the moment of converting, so `WHATSAPP_MESSAGE_ABOUT`, `WHATSAPP_MESSAGE_CONTACT` and `WHATSAPP_MESSAGE_FAB` live in `src/data/contact.ts`; `ServiceModal` builds its own with the service title, and the product cards use `productMessage()` / `comboMessage()`. Each one names the section it came from, so Rocío can tell what prompted the contact. Do not call `whatsappLink()` bare from a CTA.
+- **Every WhatsApp CTA prefills its first message.** An empty chat makes the visitor invent the opening line right at the moment of converting, so `WHATSAPP_MESSAGE_ABOUT`, `WHATSAPP_MESSAGE_CONTACT`, `WHATSAPP_MESSAGE_FAB` and `WHATSAPP_MESSAGE_FAQ` live in `src/data/contact.ts`; `ServiceModal` builds its own with the service title, and the product cards use `productMessage()` / `comboMessage()`. Each one names the section it came from, so Rocío can tell what prompted the contact. Do not call `whatsappLink()` bare from a CTA.
 - Prefilled messages follow the copy rules: no emojis, and never the word «trabajo» or its derivatives.
 - The same number has three correct forms. Using the wrong one breaks the CTA:
 

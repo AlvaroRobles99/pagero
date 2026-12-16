@@ -45,6 +45,14 @@ describe('App', () => {
       (section) => section.id
     )
 
-    expect(ids).toEqual(['about', 'reviews', 'services', 'productos', 'sobre-mi', 'contact'])
+    expect(ids).toEqual([
+      'about',
+      'reviews',
+      'services',
+      'productos',
+      'sobre-mi',
+      'preguntas',
+      'contact',
+    ])
   })
 })

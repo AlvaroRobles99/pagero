@@ -40,6 +40,10 @@ export const WHATSAPP_MESSAGE_CONTACT =
 export const WHATSAPP_MESSAGE_FAB =
   'Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.'
 
+/** First message for the FAQ's soft CTA: a question, not a booking. */
+export const WHATSAPP_MESSAGE_FAQ =
+  'Hola Rocío, te escribo desde la web. Me quedó una duda y quería consultarte.'
+
 /**
  * First message for a product card. The title is interpolated without an
  * article on purpose: "me interesa el Jabón" reads well but "me interesa el
