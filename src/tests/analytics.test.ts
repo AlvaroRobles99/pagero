@@ -8,8 +8,12 @@ import {
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 
+const dataLayer = () => (window as Window & { dataLayer?: unknown[] }).dataLayer ?? []
+
 beforeEach(() => {
   vi.mocked(track).mockClear()
+  // The GTM dataLayer is the channel the container reads; reset it per test.
+  ;(window as Window & { dataLayer?: unknown[] }).dataLayer = []
 })
 
 describe('trackWhatsAppClick()', () => {
@@ -18,8 +22,8 @@ describe('trackWhatsAppClick()', () => {
     expect(track).toHaveBeenCalledWith('whatsapp_click', { source: 'contact' })
   })
 
-  it('distingue las cuatro entradas a WhatsApp', () => {
-    const sources = ['about', 'contact', 'fab', 'service-modal', 'products'] as const
+  it('distingue las entradas a WhatsApp', () => {
+    const sources = ['about', 'contact', 'fab', 'service-modal', 'products', 'faq'] as const
     for (const source of sources) trackWhatsAppClick(source)
 
     expect(vi.mocked(track).mock.calls).toEqual(
@@ -59,5 +63,26 @@ describe('trackProductClick()', () => {
       product: 'combo-limpieza',
       kind: 'combo',
     })
+  })
+})
+
+describe('dataLayer (GA4 vía GTM)', () => {
+  it('empuja cada evento con sus propiedades', () => {
+    trackWhatsAppClick('faq')
+    trackHeroCtaClick()
+    trackVideoClick('registros-akashicos')
+    trackProductClick('combo-limpieza', 'combo')
+
+    expect(dataLayer()).toEqual([
+      { event: 'whatsapp_click', source: 'faq' },
+      { event: 'hero_cta_click', target: 'about' },
+      { event: 'video_click', service: 'registros-akashicos' },
+      { event: 'product_click', product: 'combo-limpieza', kind: 'combo' },
+    ])
+  })
+
+  it('no rompe si el dataLayer no existe', () => {
+    ;(window as Window & { dataLayer?: unknown[] }).dataLayer = undefined
+    expect(() => trackWhatsAppClick('contact')).not.toThrow()
   })
 })
