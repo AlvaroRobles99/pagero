@@ -14,7 +14,7 @@ describe('Footer', () => {
   })
 
   describe('navegación de secciones', () => {
-    it('enlaza las siete secciones de la página para que ninguna quede huérfana', () => {
+    it('enlaza las seis secciones de la página para que ninguna quede huérfana', () => {
       render(<Footer />)
       const nav = screen.getByRole('navigation', { name: 'Secciones de la página' })
       const hrefs = Array.from(nav.querySelectorAll('a')).map((link) =>
@@ -24,7 +24,6 @@ describe('Footer', () => {
         '#about',
         '#reviews',
         '#services',
-        '#productos',
         '#sobre-mi',
         '#preguntas',
         '#contact',
@@ -39,7 +38,6 @@ describe('Footer', () => {
         'Cómo empezar',
         'Testimonios',
         'Servicios',
-        'Productos',
         'Sobre mí',
         'Preguntas',
         'Contacto',

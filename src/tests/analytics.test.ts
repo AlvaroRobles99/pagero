@@ -1,7 +1,6 @@
 import { track } from '@vercel/analytics'
 import {
   trackHeroCtaClick,
-  trackProductClick,
   trackVideoClick,
   trackWhatsAppClick,
 } from '../lib/analytics'
@@ -23,7 +22,7 @@ describe('trackWhatsAppClick()', () => {
   })
 
   it('distingue las entradas a WhatsApp', () => {
-    const sources = ['about', 'contact', 'fab', 'service-modal', 'products', 'faq'] as const
+    const sources = ['about', 'contact', 'fab', 'service-modal', 'faq'] as const
     for (const source of sources) trackWhatsAppClick(source)
 
     expect(vi.mocked(track).mock.calls).toEqual(
@@ -48,36 +47,16 @@ describe('trackVideoClick()', () => {
   })
 })
 
-describe('trackProductClick()', () => {
-  it('registra el producto y su tipo', () => {
-    trackProductClick('jabon-artesanal', 'product')
-    expect(track).toHaveBeenCalledWith('product_click', {
-      product: 'jabon-artesanal',
-      kind: 'product',
-    })
-  })
-
-  it('distingue un combo de un producto', () => {
-    trackProductClick('combo-limpieza', 'combo')
-    expect(track).toHaveBeenCalledWith('product_click', {
-      product: 'combo-limpieza',
-      kind: 'combo',
-    })
-  })
-})
-
 describe('dataLayer (GA4 vía GTM)', () => {
   it('empuja cada evento con sus propiedades', () => {
     trackWhatsAppClick('faq')
     trackHeroCtaClick()
     trackVideoClick('registros-akashicos')
-    trackProductClick('combo-limpieza', 'combo')
 
     expect(dataLayer()).toEqual([
       { event: 'whatsapp_click', source: 'faq' },
       { event: 'hero_cta_click', target: 'about' },
       { event: 'video_click', service: 'registros-akashicos' },
-      { event: 'product_click', product: 'combo-limpieza', kind: 'combo' },
     ])
   })
 

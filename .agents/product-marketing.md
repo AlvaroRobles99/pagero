@@ -7,8 +7,8 @@
 **Una línea:** Terapias holísticas (tarot, limpiezas energéticas, abrecaminos) con Rocío Durazno, presenciales en San Rafael, Mendoza, y a distancia por WhatsApp.
 **Qué hace:** Acompaña procesos de claridad y bienestar a través de lecturas de tarot, limpiezas energéticas y otras prácticas holísticas, con escucha sin juicio y acompañamiento continuo.
 **Categoría:** Terapia holística / bienestar espiritual (servicio).
-**Tipo:** Servicio B2C con reserva por WhatsApp; además vende productos artesanales (jabones, velas, sahumerios) con envío a todo el país.
-**Modelo y precios:** Las sesiones se cotizan por WhatsApp (no se publican precios). Los productos también se cotizan por WhatsApp.
+**Tipo:** Servicio B2C con reserva por WhatsApp.
+**Modelo y precios:** Las sesiones se cotizan por WhatsApp (no se publican precios).
 
 ## Audiencia
 **Quién:** Personas (en su mayoría mujeres) de San Rafael y Mendoza, y de toda Argentina a distancia, que buscan claridad, calma o desbloquear una situación. [FALTA: perfil y rango de edad confirmados]
@@ -34,7 +34,6 @@
 - Presencial en San Rafael + a distancia por WhatsApp (alcance nacional).
 - Escucha sin juicio y acompañamiento continuo.
 - Evaluación energética incluida en el valor de la sesión.
-- Productos artesanales de marca como complemento.
 **Por qué te eligen:** trato cálido, claridad y acompañamiento real.
 
 ## Objeciones

@@ -16,7 +16,6 @@ export type WhatsAppSource =
   | 'contact'
   | 'fab'
   | 'service-modal'
-  | 'products'
   | 'faq'
 
 /**
@@ -53,18 +52,3 @@ export function trackVideoClick(service: string): void {
   pushToDataLayer('video_click', { service })
 }
 
-/** Distinguishes a single product from a promo combo in the same event. */
-export type ProductKind = 'product' | 'combo'
-
-/**
- * Records which product card opened WhatsApp. `whatsapp_click` already says the
- * section converted; this event answers the narrower question the section
- * exists for: which product people ask about, and whether combos sell.
- *
- * The `id` is the product key from src/data/products.ts, never a price or
- * anything personal.
- */
-export function trackProductClick(product: string, kind: ProductKind): void {
-  track('product_click', { product, kind })
-  pushToDataLayer('product_click', { product, kind })
-}
