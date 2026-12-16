@@ -115,12 +115,13 @@
 
 /* The tagline names the person; this line names the outcome, so a cold visitor
    reads what the practice is, who offers it and what it is for before the
-   button. The body face keeps it distinct from the display tagline above. */
+   button. Both lines share the display face and the italic, so they read as one
+   block under the title; the gold separates them from it. */
 .outcome {
-  font-family: var(--font-body);
-  font-size: clamp(0.98rem, 2.6vw, 1.12rem);
-  font-weight: 400;
-  line-height: 1.5;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 3vw, 1.2rem);
+  font-style: italic;
+  line-height: 1.4;
   color: var(--color-accent);
   max-width: 26em;
   margin: 0 auto 2.2rem;
