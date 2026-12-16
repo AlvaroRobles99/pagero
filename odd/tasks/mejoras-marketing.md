@@ -52,12 +52,12 @@ inventadas. La oferta se sigue diciendo una sola vez (h1).
 
 | ID | Specs | Ruta | Estado | Evidencia |
 |---|---|---|---|---|
-| T1 | S1 | inline | en curso | `.agents/product-marketing.md` |
-| T2 | S2 | inline | en curso | `analytics.ts`, `analytics.test.ts` |
-| T3 | S3 | inline | en curso | `Hero.tsx`, `Hero.module.css` |
-| T4 | S4, S5, S6 | inline | en curso | `Faq/Faq.tsx`, `Faq.module.css`, `contact.ts` |
-| T5 | S7 | inline | en curso | `App.tsx`, `Footer.tsx`, tests |
-| T6 | S8, S9 | inline | en curso | typecheck + test + build |
+| T1 | S1 | inline | hecho | `.agents/product-marketing.md` — `8177c2b` |
+| T2 | S2 | inline | hecho | `analytics.ts`, `analytics.test.ts` — `4ddeadd` |
+| T3 | S3 | inline | hecho | `Hero.tsx`, `Hero.module.css` — `b939623` |
+| T4 | S4, S5, S6 | inline | hecho | `Faq/Faq.tsx`, `Faq.module.css`, `contact.ts`, `Faq.test.tsx` — `0eccff0` |
+| T5 | S7 | inline | hecho | `App.tsx`, `Footer.tsx`, `App.test.tsx`, `Footer.test.tsx`, `copy.test.tsx` — `0eccff0` |
+| T6 | S8, S9 | inline | hecho | typecheck 0 · 23 archivos / 241 tests 0 · build 0 |
 | T7 | S10 | — | pendiente | requiere confirmación de Rocío |
 
 ## Log
@@ -80,4 +80,10 @@ Business Profile) y Fase 3 quedan para después.
 - Atribución de testimonios diferida: no se inventa.
 - La rama se apoya en `feat/productos` (estado real del árbol de labor), no en `main`.
 
-**L4 — Evidencia de cierre.** (se completa al terminar)
+**L4 — Evidencia de cierre.**
+- `bun run test`: 23 archivos, 241 tests verdes (incluye `Faq.test.tsx` nuevo).
+- `bun run typecheck`: exit 0. `bun run build`: exit 0 (CSS sigue inline: `dist/assets/` sólo JS).
+- Docs actualizados: `docs/project.md` (Hero, FAQ, Medición, GTM, mensajes de WhatsApp, estructura) y `AGENTS.md` (estructura, analytics, tests, mensajes).
+- Pendiente manual fuera del código: crear en GTM las 4 etiquetas «GA4 Event» + variables de capa de datos para que GA4 reporte los eventos de conversión.
+- Pendiente de decisión: atribución de testimonios (S10), y Fase 2 (páginas por servicio, Google Business Profile).
+- Preguntas abiertas para Rocío: ¿tiene proveedor de email/lista? ¿Existe ficha de Google Business Profile?
