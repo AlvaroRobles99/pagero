@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { SOCIAL_LINKS } from '../data/social'
+import services from '../data/services'
 
 // Vitest runs with the project root as cwd (see vitest.config.js).
 const PROJECT_ROOT = process.cwd()
@@ -256,7 +257,7 @@ describe('public — the crawl contract', () => {
     expect(declared).toBe(`${new URL(canonical).origin}/sitemap.xml`)
   })
 
-  it('ships a well-formed sitemap that lists the canonical page and nothing else', () => {
+  it('ships a well-formed sitemap that lists the home and every service page', () => {
     const parsed = new DOMParser().parseFromString(sitemap, 'application/xml')
     expect(
       parsed.getElementsByTagName('parsererror').length,
@@ -264,7 +265,13 @@ describe('public — the crawl contract', () => {
     ).toBe(0)
     expect(parsed.documentElement.tagName).toBe('urlset')
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
-    expect(locs).toEqual([canonical])
+    // Derived from the same array the home and the generator read: adding a
+    // service without adding its URL here fails the suite instead of shipping
+    // a page no crawler is told about.
+    expect(locs).toEqual([
+      canonical,
+      ...services.map((service) => `${SITE_ORIGIN}/servicios/${service.id}/`),
+    ])
   })
 })
 
