@@ -11,8 +11,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import services from '../data/services'
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../data/contact'
+import { SITE_ORIGIN } from '../data/site'
 import {
-  SITE_ORIGIN,
   buildServicePages,
   servicePageDescription,
   servicePageMessage,

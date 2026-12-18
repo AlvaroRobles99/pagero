@@ -15,9 +15,7 @@ import { join } from 'node:path'
 import services from '../src/data/services'
 import type { Service } from '../src/data/services'
 import { WHATSAPP_DISPLAY, whatsappLink } from '../src/data/contact'
-
-/** The production origin: www answers 200 and the apex 308-redirects here. */
-export const SITE_ORIGIN = 'https://www.sanarseconro.com'
+import { SITE_ORIGIN } from '../src/data/site'
 
 const OG_IMAGE = `${SITE_ORIGIN}/images/og-image.png`
 const GTM_ID = 'GTM-K4GX5NLJ'

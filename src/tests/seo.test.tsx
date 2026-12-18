@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { SOCIAL_LINKS } from '../data/social'
 import services from '../data/services'
+import { SITE_ORIGIN } from '../data/site'
 
 // Vitest runs with the project root as cwd (see vitest.config.js).
 const PROJECT_ROOT = process.cwd()
@@ -41,11 +42,10 @@ if (jsonLdRaw === null) throw new Error('script[type="application/ld+json"] not 
 
 const ABSOLUTE_URL = /^https?:\/\//i
 /**
- * The production origin. www answers 200 and the apex 308-redirects here, so
- * this is the only correct canonical host. robots.txt and sitemap.xml must
- * agree with it, or the site tells crawlers two different stories.
+ * The production origin comes from src/data/site.ts: robots.txt, sitemap.xml
+ * and the generated service pages must agree with it, or the site tells
+ * crawlers two different stories.
  */
-const SITE_ORIGIN = 'https://www.sanarseconro.com'
 const ogImage = og('og:image')
 
 describe('index.html — canonical URL', () => {
