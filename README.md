@@ -13,26 +13,30 @@ React 19 • Vite 8 • TypeScript 7 (`bun check`) • CSS Modules • Vitest + 
 | Comando | Qué hace |
 |---|---|
 | `bun install` | Instala las dependencias |
-| `bun run dev` | Servidor de desarrollo (Vite) |
-| `bun run build` | Build de producción |
+| `bun run dev` | Regenera las páginas de servicio y inicia el servidor de desarrollo (Vite) |
+| `bun run build` | Regenera las páginas de servicio y hace el build de producción |
 | `bun run preview` | Sirve el build local |
 | `bun run test` | Suite completa (Vitest) |
 | `bun run test:watch` | Suite en modo watch |
 | `bun run typecheck` | Los tres proyectos TS: app, tests y tooling |
 | `bun run generate:og` | Regenera `public/images/og-image.png` |
+| `bun run generate:pages` | Regenera `public/servicios/<id>/index.html` |
 
 ## Estructura
 
 ```
-src/components/   → Hero, About, Bio, Lotus, Services, ServiceModal, Reviews,
-                    Contact, WhatsAppFab y Footer (cada uno con su CSS Module)
+src/components/   → Hero, About, Bio, Lotus, Services, Reviews, Faq, Contact,
+                    WhatsAppFab y Footer (cada uno con su CSS Module)
+src/pages/        → service-page.css para las páginas de servicio generadas
 src/data/         → datos y helpers: servicios, testimonios, WhatsApp, redes,
-                    fechas personales y fotos del hero
+                    fechas personales, fotos del hero y SITE_ORIGIN
 src/tests/        → una suite por componente + guards de contrato (SEO, copy,
-                    fuentes, caché, LCP y CSS inline)
-scripts/          → generate-og.ts (imagen de compartir) · inline-css.ts (plugin de build)
+                    fuentes, caché, LCP, CSS inline y páginas de servicio)
+scripts/          → generate-og.ts (imagen de compartir) · service-pages.ts y
+                    generate-pages.ts (páginas estáticas por servicio) ·
+                    inline-css.ts (plugin de build)
 public/           → fuentes WOFF2, imágenes, favicons, robots.txt, sitemap.xml,
-                    site.webmanifest
+                    site.webmanifest · servicios/ (generado, ignorado por git)
 docs/project.md   → documentación completa
 ```
 
@@ -46,7 +50,7 @@ Cada uno de estos datos vive en un solo lugar. Duplicarlo rompe el sitio en sile
 |---|---|---|
 | Número de WhatsApp | `src/data/contact.ts` → `whatsappLink()` | `whatsapp.test.tsx` |
 | Fotos del hero y cuál es el LCP | `src/data/hero.ts` | `lcp.test.tsx` |
-| Origen del sitio (`www`) | `SITE_ORIGIN` en `src/tests/seo.test.tsx` | `seo.test.tsx` |
+| Origen del sitio (`www`) | `SITE_ORIGIN` en `src/data/site.ts` | `seo.test.tsx`, `service-pages.test.ts` |
 | Edad y años de dedicación | `src/data/about.ts` → `ageOn()`, `yearsOfPracticeOn()` | `Bio.test.tsx` |
 | Redes sociales | `src/data/social.ts` | `Bio.test.tsx`, `Contact.test.tsx`, `seo.test.tsx` |
 | Headers de caché | `vercel.json` | `deploy.test.tsx` |
@@ -57,7 +61,8 @@ Cada uno de estos datos vive en un solo lugar. Duplicarlo rompe el sitio en sile
 - **El CSS viaja dentro del HTML.** `scripts/inline-css.ts` lo inyecta en el build; si se desenchufa, vuelve la request que bloquea el render.
 - **El preload del LCP no lleva `crossorigin`.** Con él, el navegador descarga la imagen dos veces.
 - **Copy sin la palabra «trabajo»** ni sus derivados: usá labor, proceso, acompañamiento o sesión. `copy.test.tsx` falla si vuelve.
-- **Sin emojis** en el copy. Los símbolos tipográficos (✕, ★, ◀, ▶, ❤) son intencionales.
+- **Sin emojis** en el copy. Los símbolos tipográficos (→, ◀, ▶) son intencionales.
+- **Las páginas de servicio se generan** desde `src/data/services.ts`; `public/servicios/` no se edita a mano.
 
 ## Calidad y entrega
 

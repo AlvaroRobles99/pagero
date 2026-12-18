@@ -52,9 +52,12 @@ pageRo/
 │   ├── apple-touch-icon.png    ← Icono 180×180 para iOS (iOS no acepta SVG aquí)
 │   ├── robots.txt              ← Reglas de rastreo: permite todo y declara el sitemap absoluto
 │   ├── site.webmanifest        ← Manifest PWA: marca, colores #1f0f14, íconos android
-│   └── sitemap.xml             ← Única URL canónica: la home (el sitio es una sola página)
+│   ├── sitemap.xml             ← La home y las ocho páginas de servicio
+│   └── servicios/              ← Generado, ignorado por git: `/servicios/<id>/index.html` plano (ver "Páginas de servicio")
 ├── scripts/
 │   ├── generate-og.ts          ← Genera la imagen OG (SVG en memoria → PNG con resvg)
+│   ├── generate-pages.ts       ← Corre el generador de páginas de servicio (antes de `dev` y `build`)
+│   ├── service-pages.ts        ← Arma una página HTML estática por servicio, con el CSS inlineado
 │   ├── inline-css.ts           ← Plugin de build: mete la hoja de estilos en el HTML y no la emite como archivo
 │   └── fonts/                  ← TTFs de marca, usados solo por el generador OG
 ├── src/
@@ -63,12 +66,14 @@ pageRo/
 │   ├── App.module.css          ← Estilos de layout compartidos (.section, .container, h2)
 │   ├── index.css               ← CSS reset + variables globales (colores, fuentes, prefers-reduced-motion) + los `@font-face` self-hosted
 │   ├── shared.module.css       ← .btnPrimary (botón reutilizable)
+│   ├── pages/service-page.css  ← Estilos de las páginas de servicio (CSS plano, inlineado por el generador)
 │   ├── data/
 │   │   ├── about.ts            ← Fechas personales + `ageOn()` / `yearsOfPracticeOn()` del copy de Bio
 │   │   ├── services.ts          ← Array de servicios (id, title, description, fullDescription, `videoUrl` opcional)
 │   │   ├── reviews.ts           ← Array de testimonios reales (id, text) + `TESTIMONIALS_HIGHLIGHT`
 │   │   ├── contact.ts           ← Constantes del número de WhatsApp, los primeros mensajes precargados + helper `whatsappLink()`
 │   │   ├── hero.ts              ← Array `HERO_PHOTOS` del tríptico + `LCP_PHOTO` (la foto que el preload de `index.html` debe nombrar)
+│   │   ├── site.ts              ← `SITE_ORIGIN`: el origen de producción que usan el generador y los tests
 │   │   └── social.ts            ← Array `SOCIAL_LINKS` (id, name, url, icon) de las tres redes
 │   ├── lib/
 │   │   ├── useOnScreen.ts       ← Hook de aparición al scrollear: revela una card una vez y deja de observar; lo usa la grid de Services
@@ -78,8 +83,7 @@ pageRo/
 │   │   ├── About/               ← Sección "Sobre mí": cómo empieza el proceso y qué se busca
 │   │   ├── Bio/                 ← Card horizontal con el retrato y la historia de Rocío
 │   │   ├── Lotus/               ← SVG decorativo de loto con rotación animada
-│   │   ├── Services/            ← Grid de 8 cards clickeables con stagger reveal + apertura de modal
-│   │   ├── ServiceModal/        ← Modal a pantalla completa con detalle del servicio y CTA WhatsApp
+│   │   ├── Services/            ← Grid de 8 cards-enlace a las páginas de servicio, con stagger reveal
 │   │   ├── Reviews/             ← Carrusel de testimonios con corazón y contador
 │   │   ├── Faq/                 ← Seis preguntas frecuentes (manejo de objeciones) + CTA blando
 │   │   ├── Contact/             ← Sección con botón de WhatsApp
@@ -93,7 +97,6 @@ pageRo/
 │       ├── About.test.tsx
 │       ├── Bio.test.tsx
 │       ├── Services.test.tsx
-│       ├── ServiceModal.test.tsx
 │       ├── Reviews.test.tsx
 │       ├── Faq.test.tsx
 │       ├── Contact.test.tsx
@@ -107,7 +110,8 @@ pageRo/
 │       ├── lcp.test.tsx         ← Guard del LCP: el preload de imagen coincide con `LCP_PHOTO` y no lleva `crossorigin`
 │       ├── inline-css.test.ts   ← Guard del CSS inline: el `<link>` se reemplaza por `<style>` y el plugin sigue enchufado en Vite
 │       ├── gtm.test.ts          ← Guard de la etiqueta de Google: un solo contenedor, loader async y sin segundo tag de Google
-│       └── copy.test.tsx        ← Guard de la regla de copy: sin la palabra «trabajo»
+│       ├── copy.test.tsx        ← Guard de la regla de copy: sin la palabra «trabajo»
+│       └── service-pages.test.ts ← Guard de las páginas de servicio: metadatos, JSON-LD, CTA y enlazado
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml               ← GitHub Actions: tests y build en cada PR
@@ -214,24 +218,23 @@ Tres reglas sostienen esto:
 - `aria-hidden="true"` (decorativo)
 
 ### Services
-- Datos importados desde `src/data/services.ts` (id, título, resumen corto para la card, texto completo para el modal) — sin precios, sin `includes`, sin duración, sin íconos
-- 8 cards clickeables (`role="button"`, `tabIndex={0}`, `onClick`, `onKeyDown Enter`)
+- Datos importados desde `src/data/services.ts` (id, título, resumen corto para la card, texto completo para la página del servicio) — sin precios, sin `includes`, sin duración, sin íconos
+- 8 cards-enlace (`<a href="/servicios/<id>/">`): la card entera es el enlace a la página estática del servicio. Ese enlace es, además, el camino por el que un crawler descubre las páginas
 - Borde izquierdo decorativo por card en ciclo de 3: gold (`3n+1`), rose (`3n+2`), gold→rose gradiente (`3n+3`)
 - Fondo: `public/images/abanico-cartas.webp` como marca de agua de cada card vía `::before`, a 32% de opacidad y con un degradado de máscara que lo despeja detrás del título y del pie
 - Texto "Ver cómo es →" al pie de cada card, siempre en `--color-primary-deep` (6.10:1 sobre el fondo de la card, AA); el subrayado aparece en hover desktop
-- Al hacer clic abre `ServiceModal` con el texto completo del servicio
 - Animación stagger via `IntersectionObserver` (delay `index × 120ms`), que se limpia a `0ms` al terminar la entrada: el hover arranca igual en las ocho cards
 - **Sin eyebrow.** Hasta hace poco llevaba la etiqueta chica «Tarot, limpiezas energéticas y abre caminos» sobre el `h2`; esa frase es ahora el `h1` del Hero, y decirla dos veces en la misma página se leía como un descuido. La sección abre directo con el `h2` y su regla dorada
 
-### ServiceModal
-- Portal a `document.body` para superponerse a toda la página
-- Overlay oscuro con `backdrop-filter: blur` + animación `fadeIn`
-- Modal centrado con animación `scaleIn` (cubic-bezier spring)
-- Cierre con ✕, Escape, o click fuera del modal
-- Muestra: título (display font), párrafos de `fullDescription` (separados por línea en blanco) y CTA "Consultar por WhatsApp" (el href lo arma `whatsappLink()` con el título del servicio como mensaje)
-- **Video del servicio: se redirige, no se reproduce.** Cuando el servicio declara `videoUrl` (hoy sólo Registros Akáshicos), aparece entre los párrafos y el CTA una fila con un triángulo de play y «Ver el video en Instagram» que abre el reel en pestaña nueva. No se embebe ni se hostea el video: el embed oficial de Instagram descarga ~1,9 MB de assets de Meta (medido: ~1,44 MB de CSS + 392 KB de JS + 64 KB de `embed.js`) contra 19 KB de CSS de todo el sitio, mete cookies de terceros en una página que no tiene ninguna, y además trae un reproductor que construye su JS: sin él queda una foto que igual te manda a Instagram. Un `<iframe>` tampoco entra en el selector del focus trap, así que además rompería el encierro de foco. La fila usa `--color-primary-deep` porque es texto chico sobre fondo claro y tiene que cumplir AA
-- El click registra `video_click` con el `id` del servicio
-- `prefers-reduced-motion` respetado
+### Páginas de servicio
+- `scripts/service-pages.ts` escribe una página HTML por cada servicio de `src/data/services.ts` en `public/servicios/<id>/index.html` (directorio generado, ignorado por git). `scripts/generate-pages.ts` corre el generador antes de `bun run dev` y de `bun run build`; Vite copia `public/` tal cual a `dist/`, así que Vercel sirve cada una como archivo estático en `/servicios/<id>/`
+- **Por qué HTML plano y no una ruta de la SPA:** una página que tiene que posicionar por su propia búsqueda no puede depender de que el bundle corra para tener texto. El generador inlinea `src/index.css` + `src/pages/service-page.css` en un `<style>` y no carga React: sin hidratación, sin `#root`, sin bundle. El único JavaScript es el contenedor GTM (async, mismo `GTM-K4GX5NLJ` y mismo `gtm.js` encolado antes del loader que la home) y un listener de clicks que empuja al `dataLayer` `whatsapp_click` (`source: 'service-page'`) y `video_click` (id del servicio)
+- **Metadatos propios:** `<title>` `<Servicio> en San Rafael, Mendoza | Sanarse` (≤65), `meta description` = descripción corta + modalidad (≤160), canonical absoluto con barra final, `robots`, Open Graph, Twitter card, íconos, manifest y los dos `preload` de fuentes con `crossorigin`. `SITE_ORIGIN` de `src/data/site.ts` es la única fuente del origen
+- **Datos estructurados:** un nodo `Service` con `name`, `serviceType`, `description`, `url`, `provider` (`HealthAndBeautyBusiness` con `telephone`, `url`, `address` en San Rafael, Mendoza) y `areaServed` (San Rafael, Mendoza, Argentina). Sin `offers` ni precios: no se publican
+- **Contenido:** eyebrow «Servicios», `h1` = título del servicio, `lead` = descripción corta, párrafos de `fullDescription` (separados por línea en blanco), línea de modalidad (presencial en San Rafael, Mendoza + a distancia), CTA de WhatsApp arriba y al cierre con el mensaje precargado del servicio, lista «Otros servicios» con los otros siete enlaces y vuelta al inicio
+- **Video del servicio: se redirige, no se reproduce.** Cuando el servicio declara `videoUrl` (hoy sólo Registros Akáshicos), aparece entre los párrafos y el cierre una fila con un triángulo de play y «Ver el video en Instagram» que abre el reel en pestaña nueva. No se embebe ni se hostea el video: el embed oficial de Instagram descarga ~1,9 MB de assets de Meta (medido: ~1,44 MB de CSS + 392 KB de JS + 64 KB de `embed.js`) contra 19 KB de CSS de todo el sitio, mete cookies de terceros en una página que no tiene ninguna, y además trae un reproductor que construye su JS: sin él queda una foto que igual te manda a Instagram. La fila usa `--color-primary-deep` porque es texto chico sobre fondo claro y tiene que cumplir AA
+- **Sin modal:** `ServiceModal` se eliminó. Con el texto completo en la página, abrir un modal desde la card duplicaba el mismo contenido y dejaba a la página sin entrada; la card ahora es un `<a>`
+- `src/tests/service-pages.test.ts` genera las páginas en un directorio temporal y verifica sobre los bytes reales: una por servicio, título/descripción/canonical/JSON-LD, WhatsApp precargado, video sólo si se declara, enlace a los otros siete, CSS inline, GTM único y reglas de copy
 
 ### Reviews
 - Título de la sección: "Testimonios"
@@ -271,7 +274,7 @@ Tres reglas sostienen esto:
 - `WhatsAppFab` vive fuera de `<main>` y del `<footer>`, al final del árbol: un `<a>` fijo abajo a la derecha que sigue al lector mientras scrollea
 - Círculo de 56px en mobile y 60px desde 768px, con `env(safe-area-inset-*)` para que no lo tape el notch ni la barra gestual
 - Rosa de marca (`--color-primary`) con glifo blanco y hairline dorado, no el verde de WhatsApp: en una página crema, rosa y dorada un punto verde sería el único elemento fuera de la paleta, y el glifo ya carga el reconocimiento
-- `z-index: 900`: siempre debajo del `ServiceModal` (1000), así una card abierta lo tapa en lugar de mezclarse
+- `z-index: 900`: por encima del contenido de la página, sin otro overlay con el que competir
 - Hover: se eleva 2px y oscurece el fondo; foco visible con doble anillo (crema + `--color-primary-deep`) porque un solo outline dorado no llega a AA ni sobre crema ni sobre el fondo profundo
 - Abre `wa.me` con `whatsappLink()` de `src/data/contact.ts`, en pestaña nueva con `rel="noopener noreferrer"`, y lleva `aria-label` porque el ícono es decorativo
 - La regla global de `prefers-reduced-motion` de `index.css` ya anula su transición
@@ -279,12 +282,12 @@ Tres reglas sostienen esto:
 ### Footer
 - Copyright dinámico con `new Date().getFullYear()`
 - Fondo `--color-deep`
-- Arriba del copyright, un `nav` con las cinco secciones en orden de lectura: `#about`, `#reviews`, `#services`, `#sobre-mi` y `#contact`. Es el **único enlazado interno** de la página: el CTA del Hero sólo apunta a `#about`, así que sin este nav las otras cuatro anclas no las alcanzaba ningún enlace. Las etiquetas usan las palabras del lector («Cómo empezar», «Testimonios», «Servicios», «Sobre mí», «Contacto»), no los ids
+- Arriba del copyright, un `nav` con las cinco secciones en orden de lectura: `#about`, `#reviews`, `#services`, `#sobre-mi` y `#contact`. Es el **único enlazado interno de la home** (las páginas de servicio enlazan entre sí y vuelven al inicio): el CTA del Hero sólo apunta a `#about`, así que sin este nav las otras cuatro anclas no las alcanzaba ningún enlace. Las etiquetas usan las palabras del lector («Cómo empezar», «Testimonios», «Servicios», «Sobre mí», «Contacto»), no los ids
 - Los enlaces heredan el color del footer y sólo pasan a `--color-accent` en hover y foco; ambos estados cumplen AA sobre `--color-deep`. El foco visible es un anillo dorado de 2px con `outline-offset`, porque un solo outline no se distingue sobre el fondo profundo
 
 ## SEO + Social
 
-Toda la metadata vive en `index.html`. React nunca la toca, y por eso el contrato se verifica leyendo el archivo del disco en lugar de renderizar un componente.
+La metadata de la home vive en `index.html`, y React nunca la toca; la de las páginas de servicio la arma `scripts/service-pages.ts` (ver "Páginas de servicio"). Por eso el contrato de la home se verifica leyendo el archivo del disco y el de las páginas generándolas a un directorio temporal.
 
 ### Qué declara hoy
 
@@ -328,13 +331,13 @@ Cuatro URLs salen del documento y por eso son absolutas —una tarjeta de compar
 3. `meta[property="og:image"]` → `content`
 4. `meta[name="twitter:image"]` → `content`
 
-`SITE_ORIGIN` en `src/tests/seo.test.tsx` es la única fuente del origen: el test exige el canonical exacto y verifica que `robots.txt` y `sitemap.xml` apunten al mismo host. Cambiar el dominio es cambiar esa constante y los valores juntos; la suite falla si uno queda atrás.
+`SITE_ORIGIN` en `src/data/site.ts` es la única fuente del origen: la usan `seo.test.tsx` (que exige el canonical exacto y verifica que `robots.txt` y `sitemap.xml` apunten al mismo host) y `scripts/service-pages.ts` (canonical, `og:url`, `og:image` y JSON-LD de cada página). Cambiar el dominio es cambiar esa constante y los literales de `index.html`; la suite falla si uno queda atrás.
 
 ### Cómo se descubre el sitio
 
 - `public/robots.txt` permite todo y declara el `Sitemap:` absoluto.
-- `public/sitemap.xml` lista una sola URL: la home canónica. El sitio es una SPA de una página, así que no hay nada más que declarar; sumar rutas que no existen empeora el rastreo en vez de mejorarlo.
-- Los dos viajan al `dist/` del build, así que Vercel los sirve tal cual: en producción responden `200`, `text/plain` y `application/xml`. Ninguno de los dos necesita configuración de deploy.
+- `public/sitemap.xml` lista la home canónica y las ocho páginas de servicio (`/servicios/<id>/`). `seo.test.tsx` arma la lista esperada desde `src/data/services.ts`: un servicio nuevo sin su URL en el sitemap hace fallar la suite.
+- Las dos viajan al `dist/` del build, así que Vercel las sirve tal cual: en producción responden `200`, `text/plain` y `application/xml`. Ninguna necesita configuración de deploy. Las páginas de servicio se generan igual en `public/servicios/`, así que el mismo sitemap las nombra en dev y en producción.
 
 ## Tests
 
@@ -352,6 +355,8 @@ bun run test:watch  # Modo watch
 
 ### Test de metadata
 `src/tests/seo.test.tsx` no renderiza nada: lee `index.html` con `node:fs`, lo parsea con `DOMParser` y verifica el contrato de la sección "SEO + Social". Si se borra o cambia una etiqueta, la suite falla. Resuelve la raíz del proyecto con `process.cwd()`, que Vitest configura como cwd.
+
+`src/tests/service-pages.test.ts` tampoco renderiza React: corre `buildServicePages()` a un directorio temporal fuera del proyecto, lee los archivos escritos y verifica el contrato de cada página (metadatos, JSON-LD, CTA, enlaces, CSS inline, GTM y copy). El temporal se borra al terminar.
 
 ### Mock disponible
 ```ts
@@ -384,13 +389,13 @@ Object.defineProperty(window, 'IntersectionObserver', {
 
 | Evento | Cuándo | Propiedad |
 |---|---|---|
-| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab`, `service-modal` o `faq` |
+| `whatsapp_click` | Click en cualquier CTA que abre WhatsApp | `source`: `about`, `contact`, `fab`, `service-page` o `faq` |
 | `hero_cta_click` | Click en «Comenzar» del Hero, que scrollea a `#about` | `target`: `about` |
 | `video_click` | Click en «Ver el video en Instagram» de un servicio | `service`: el `id` del servicio (`registros-akashicos`) |
 
 Ninguno carga datos personales: sólo dónde ocurrió el click. `hero_cta_click` existe porque responde si alguien usa el CTA del pliegue; es la evidencia que hace falta para decidir si el Hero debe apuntar directo a WhatsApp. `video_click` responde si alguien abre el reel cuando el video se redirige en vez de reproducirse en la página.
 
-**Cada evento se empuja además al `dataLayer` de GTM** (`pushToDataLayer` en `analytics.ts`), con la misma forma `{ event, ...propiedades }`, para que GA4 lo reciba aunque Vercel esté en plan gratuito. El `dataLayer` lo inicializa el snippet de `index.html`; si no existe (tests, otro entorno) el push es un no-op. El `source: 'faq'` es el que justifica la sección de preguntas: dice si la consulta entró por ahí y no por Contacto.
+**Cada evento se empuja además al `dataLayer` de GTM** (`pushToDataLayer` en `analytics.ts`), con la misma forma `{ event, ...propiedades }`, para que GA4 lo reciba aunque Vercel esté en plan gratuito. El `dataLayer` lo inicializa el snippet de `index.html`; si no existe (tests, otro entorno) el push es un no-op. El `source: 'faq'` es el que justifica la sección de preguntas: dice si la consulta entró por ahí y no por Contacto. Las páginas de servicio no cargan el bundle: un listener inline empuja `whatsapp_click` (`source: 'service-page'`) y `video_click` al mismo `dataLayer`.
 
 > **Los eventos custom de Vercel Web Analytics son de los planes Pro y Enterprise.** En el plan gratuito los pageviews se registran igual, pero `track()` no aparece en el dashboard. El código es correcto y no rompe nada: los eventos quedan invisibles hasta que el proyecto esté en un plan que los soporte.
 
@@ -431,14 +436,14 @@ la app, no una dependencia que se publique.
 
 Los tres son gate real, y cada uno dice qué cubre: la app, los `.ts` de `src/data/` y los `.tsx` de
 componentes junto con `App.tsx` y `src/main.tsx`; los tests, `src/tests` más los módulos de la app que
-importan; y el tooling, `vite.config.ts`, `vitest.config.ts` y los dos scripts de `scripts/`.
+importan; y el tooling, `vite.config.ts`, `vitest.config.ts` y los scripts de `scripts/` (los tres:
+el generador OG, el plugin de CSS inline y el generador de páginas de servicio).
 
 La primera capa migrada fue `src/data/`: exporta las interfaces `Service`, `Review` y `SocialLink`,
 y `whatsappLink(message?: string): string`. Después se sumaron todos los componentes. Los que tienen
-estado llevan lo suyo: `ServiceCardProps` y `ServiceModalProps`, `RefObject<HTMLDivElement | null>`
-en `useOnScreen`, y en el focus trap del modal conviven los dos tipos de evento —
-`KeyboardEvent` del DOM para el listener de `window`, `MouseEvent` de React para el `onClick` del
-JSX. Confundirlos compila mal: son tipos distintos con el mismo nombre.
+estado llevan lo suyo: `ServiceCardProps`, `RefObject<HTMLAnchorElement | null>` en `useOnScreen`
+(la card es un enlace) y los tipos de las opciones del generador de páginas (`BuiltPage`,
+`BuildOptions`).
 
 `src/main.tsx` guarda el contenedor antes de montar: si `index.html` pierde el `div#root`, la app
 falla con un error explícito en vez de con un `null` de casualidad. Por eso el entry point no
@@ -533,7 +538,7 @@ El deploy es Vercel, y su default es `cache-control: public, max-age=0, must-rev
 
 La hoja pesa ~19 KB crudos (4.8 KB gzip), así que entra inline sin discusión. Como request aparte era **render-blocking** y se descubría recién detrás del documento: Lighthouse lo medía en 160 ms de ahorro y lo dibujaba como un nodo extra del camino crítico (documento → JS → CSS). Inline no cuesta bytes —los mismos viajan dentro del HTML que ya se descargaba— y borra esa RTT.
 
-El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cachearse por separado con `immutable`. En un sitio de una sola página no cambia nada, porque el HTML se revalida en cada visita (normalmente un 304 sin cuerpo) y la hoja cambia con el bundle igual. Si algún día el sitio crece a varias páginas con CSS compartido, esto se revisa.
+El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cachearse por separado con `immutable`. En un sitio de una sola página no cambia nada, porque el HTML se revalida en cada visita (normalmente un 304 sin cuerpo) y la hoja cambia con el bundle igual. Las páginas de servicio siguen la misma idea: cada una lleva su CSS inlineado (≈19 KB + la hoja propia) porque no tienen bundle, así que tampoco hay una hoja compartida que cachear. Si algún día se agrega una segunda SPA con CSS compartido, esto se revisa.
 
 `src/tests/inline-css.test.ts` cubre el reemplazo —incluido que un `$` dentro del CSS no se interprete como token de `String.replace`— y falla si alguien desenchufa el plugin de `vite.config.ts`.
 
@@ -545,10 +550,11 @@ El tradeoff, escrito para que nadie lo descubra por sorpresa: el CSS deja de cac
 | `@build` | Compila para producción |
 | `@testRo` | Ejecuta `bun run test` |
 | `bun run generate:og` | Regenera `public/images/og-image.png` desde `scripts/generate-og.ts` |
+| `bun run generate:pages` | Regenera `public/servicios/<id>/index.html` desde `src/data/services.ts` |
 
 ## Número de WhatsApp
 
-`src/data/contact.ts` es la **única fuente de verdad**. `About.tsx`, `Contact.tsx`, `ServiceModal.tsx` y `WhatsAppFab.tsx` arman su href con `whatsappLink()`; el número no se hardcodea en ningún otro lado. `Hero.tsx` es el único CTA que no abre WhatsApp: scrollea a `#about`.
+`src/data/contact.ts` es la **única fuente de verdad**. `About.tsx`, `Contact.tsx`, `WhatsAppFab.tsx` y `scripts/service-pages.ts` arman su href con `whatsappLink()`; el número no se hardcodea en ningún otro lado. `Hero.tsx` es el único CTA que no abre WhatsApp: scrollea a `#about`.
 
 El mismo número tiene tres representaciones correctas, y confundirlas rompe el CTA:
 
@@ -567,7 +573,7 @@ Por eso **ningún CTA llama `whatsappLink()` pelado**: cada uno pasa un primer m
 | Sobre mí | `WHATSAPP_MESSAGE_ABOUT` | «Hola Rocío, te escribo desde la web. Quisiera saber cómo empezar el proceso.» |
 | Contacto | `WHATSAPP_MESSAGE_CONTACT` | «Hola Rocío, te escribo desde la web. Me gustaría coordinar una sesión.» |
 | Botón flotante | `WHATSAPP_MESSAGE_FAB` | «Hola Rocío, te escribo desde la web. Quisiera hacerte una consulta.» |
-| Modal de servicio | *(se arma con el título)* | «Hola Rocío, me interesa `<servicio>`. ¿Me contás cómo funciona?» |
+| Página de servicio | `servicePageMessage()` (con el título) | «Hola Rocío, me interesa `<servicio>`. ¿Me contás cómo funciona?» |
 | Preguntas frecuentes | `WHATSAPP_MESSAGE_FAQ` | «Hola Rocío, te escribo desde la web. Me quedó una duda y quería consultarte.» |
 
 Los mensajes respetan la regla de copy: sin emojis y sin la palabra «trabajo».

@@ -52,11 +52,12 @@ CSS de la home sigue inline y `dist/assets/` sigue sin hojas de estilo.
 
 | ID | Specs | Ruta | Estado | Evidencia |
 |---|---|---|---|---|
-| T1 | S1, S2, S3, S4, S5, S8 | inline | hecho | `scripts/service-pages.ts`, `scripts/generate-pages.ts`, `src/pages/service-page.css`, `src/tests/service-pages.test.ts` |
-| T2 | S6 | inline | hecho | `Services.tsx`, `Services.module.css`, `ServiceModal` eliminado, `analytics.ts` |
-| T3 | S7 | inline | hecho | `public/sitemap.xml`, `seo.test.tsx` |
-| T4 | S9 | inline | hecho | typecheck 0 · tests 0 · build 0 |
-| T5 | docs | inline | hecho | `docs/project.md`, `AGENTS.md` |
+| T1 | S1, S2, S3, S4, S5, S8 | inline | hecho | commit `2d9feb2` · `scripts/service-pages.ts`, `scripts/generate-pages.ts`, `src/pages/service-page.css`, `src/tests/service-pages.test.ts` (78 tests) |
+| T2 | S6 | inline | hecho | commit `140911b` · `Services.tsx`, `Services.module.css`, `ServiceModal` eliminado, `analytics.ts` (`service-page`) |
+| T3 | S7 | inline | hecho | commit `140911b` · `public/sitemap.xml`, `seo.test.tsx` |
+| T4 | S9 | inline | hecho | typecheck: 3 proyectos sin errores · test: 21 archivos / 261 tests · build: 8 páginas en `dist/servicios/`, sin `.css` en `dist/assets/` |
+| T5 | docs | inline | hecho | `docs/project.md`, `AGENTS.md`, `README.md`, `.agents/product-marketing.md` |
+| T6 | S3 | inline | hecho | commit `7c67947` · `src/data/site.ts`: `SITE_ORIGIN` única fuente para tests y generador |
 
 ## Log
 
@@ -79,3 +80,14 @@ Las páginas se escriben en `public/servicios/` (ignorado por git) para que tamb
 - Cada página repite la modalidad y cierra con el mismo CTA: la conversión no depende de que
   la visitante vuelva a la home.
 - Sin precios: el mensaje precargado es la cotización, igual que en el resto del sitio.
+
+**L4 — Verificación final (2026-12-18).**
+- `src/data/site.ts` centraliza `SITE_ORIGIN`: lo leen `seo.test.tsx` y el generador; antes del
+  cambio solo vivía en el test y el generador tenía una copia.
+- `bun run typecheck`: los tres proyectos sin errores.
+- `bun run test`: 21 archivos, 261 tests en verde. Una corrida intermedia marcó un fallo
+  intermitente en `App.test.tsx` línea 7; el archivo pasó aislado y la corrida completa
+  siguiente pasó entera con el mismo código.
+- `bun run build`: `generate:pages` escribe las 8 páginas, `dist/servicios/` queda con las 8,
+  `dist/assets/` solo tiene el JS y `dist/` no tiene hojas `.css` (todo inline).
+- La página `registros-akashicos` incluye el link externo al reel; las otras siete no.

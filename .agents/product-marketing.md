@@ -1,7 +1,7 @@
 # Contexto de product marketing — Sanarse
 
-**Versión del documento:** v1
-**Última actualización:** 2026-12-16
+**Versión del documento:** v2
+**Última actualización:** 2026-12-18
 
 ## Resumen del producto
 **Una línea:** Terapias holísticas (tarot, limpiezas energéticas, abrecaminos) con Rocío Durazno, presenciales en San Rafael, Mendoza, y a distancia por WhatsApp.
@@ -9,6 +9,7 @@
 **Categoría:** Terapia holística / bienestar espiritual (servicio).
 **Tipo:** Servicio B2C con reserva por WhatsApp.
 **Modelo y precios:** Las sesiones se cotizan por WhatsApp (no se publican precios).
+**Páginas por servicio:** Cada uno de los ocho servicios tiene su propia página estática en `/servicios/<id>/` (SEO propio, JSON-LD `Service` y CTA de WhatsApp precargado); las cards de la home enlazan ahí.
 
 ## Audiencia
 **Quién:** Personas (en su mayoría mujeres) de San Rafael y Mendoza, y de toda Argentina a distancia, que buscan claridad, calma o desbloquear una situación. [FALTA: perfil y rango de edad confirmados]
@@ -96,3 +97,4 @@ No se corre publicidad paga por ahora.
 
 ## Changelog
 - v1 (2026-12-16) — Contexto inicial, auto-borrador desde `docs/project.md` y el sitio. Datos faltantes marcados como `[FALTA]`.
+- v2 (2026-12-18) — Páginas estáticas por servicio (Fase 2): se suman a la oferta y al sitemap; la home enlaza a cada una.
