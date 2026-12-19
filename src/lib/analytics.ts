@@ -15,7 +15,7 @@ export type WhatsAppSource =
   | 'about'
   | 'contact'
   | 'fab'
-  | 'service-modal'
+  | 'service-page'
   | 'faq'
 
 /**

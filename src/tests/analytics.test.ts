@@ -22,7 +22,7 @@ describe('trackWhatsAppClick()', () => {
   })
 
   it('distingue las entradas a WhatsApp', () => {
-    const sources = ['about', 'contact', 'fab', 'service-modal', 'faq'] as const
+    const sources = ['about', 'contact', 'fab', 'service-page', 'faq'] as const
     for (const source of sources) trackWhatsAppClick(source)
 
     expect(vi.mocked(track).mock.calls).toEqual(

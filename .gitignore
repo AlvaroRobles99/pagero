@@ -37,6 +37,10 @@ opencode.json
 # each and are not part of the site build.
 fotos-originales/
 
+# Generated service pages. src/data/services.ts is the only source; the pages
+# are rebuilt on every dev start and build (see scripts/service-pages.ts).
+public/servicios/
+
 # IntelliJ based IDEs
 .idea
 

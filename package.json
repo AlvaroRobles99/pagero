@@ -2,12 +2,13 @@
   "name": "pagero",
   "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "bun run generate:pages && vite",
+    "build": "bun run generate:pages && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "generate:og": "bun run scripts/generate-og.ts",
+    "generate:pages": "bun run scripts/generate-pages.ts",
     "typecheck": "bun check && bun check -p tsconfig.node.json && bun check -p tsconfig.test.json"
   },
   "dependencies": {

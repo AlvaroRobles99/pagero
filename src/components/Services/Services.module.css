@@ -10,6 +10,9 @@
 }
 
 .card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
   background: var(--color-light);
   border-radius: 20px;
   padding: 1.5rem;
