@@ -41,6 +41,10 @@ fotos-originales/
 # are rebuilt on every dev start and build (see scripts/service-pages.ts).
 public/servicios/
 
+# SSR build of src/entry-server.tsx, consumed once by scripts/prerender.ts and
+# never shipped (see vite.ssr.config.ts).
+.prerender/
+
 # IntelliJ based IDEs
 .idea
 

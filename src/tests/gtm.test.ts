@@ -65,10 +65,10 @@ describe('index.html — no second Google tag', () => {
     expect(html.match(/googletagmanager\.com/g) ?? [], 'one Google request, not two').toHaveLength(1)
   })
 
-  it('ships no noscript iframe: without JavaScript the app renders nothing', () => {
+  it('ships no noscript iframe: GTM only counts visitors who run JavaScript', () => {
     expect(
       doc.querySelector('noscript'),
-      'a noscript hit would record a visit to a blank #root as a real one',
+      'an iframe hit would be a visit the container event and custom events never see',
     ).toBeNull()
   })
 })

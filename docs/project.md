@@ -59,9 +59,12 @@ pageRo/
 │   ├── generate-pages.ts       ← Corre el generador de páginas de servicio (antes de `dev` y `build`)
 │   ├── service-pages.ts        ← Arma una página HTML estática por servicio, con el CSS inlineado
 │   ├── inline-css.ts           ← Plugin de build: mete la hoja de estilos en el HTML y no la emite como archivo
+│   ├── prerender-html.ts       ← Transform puro: escribe el markup en el `#root` vacío y mueve a `<head>` los recursos que React iza al inicio
+│   ├── prerender.ts            ← Paso de build: renderiza la app y reescribe `dist/index.html` (ver "Prerender")
 │   └── fonts/                  ← TTFs de marca, usados solo por el generador OG
 ├── src/
-│   ├── main.tsx                ← Entry point de React
+│   ├── main.tsx                ← Entry point de React: hidrata `#root` si el build ya trajo markup, monta si está vacío
+│   ├── entry-server.tsx        ← Entry del build SSR: `render()` devuelve `renderToString(<App/>)` para el prerender
 │   ├── App.tsx                 ← Layout principal: Hero, y en `<main>` About → Testimonios → Servicios → Bio → Preguntas frecuentes → Contacto, con divisores Lotus; después el footer
 │   ├── App.module.css          ← Estilos de layout compartidos (.section, .container, h2)
 │   ├── index.css               ← CSS reset + variables globales (colores, fuentes, prefers-reduced-motion) + los `@font-face` self-hosted
@@ -111,7 +114,8 @@ pageRo/
 │       ├── inline-css.test.ts   ← Guard del CSS inline: el `<link>` se reemplaza por `<style>` y el plugin sigue enchufado en Vite
 │       ├── gtm.test.ts          ← Guard de la etiqueta de Google: un solo contenedor, loader async y sin segundo tag de Google
 │       ├── copy.test.tsx        ← Guard de la regla de copy: sin la palabra «trabajo»
-│       └── service-pages.test.ts ← Guard de las páginas de servicio: metadatos, JSON-LD, CTA y enlazado
+│       ├── service-pages.test.ts ← Guard de las páginas de servicio: metadatos, JSON-LD, CTA y enlazado
+│       └── prerender.test.ts    ← Guard del prerender de la home: inyección en `#root`, dedupe de recursos y cableado del build
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml               ← GitHub Actions: tests y build en cada PR
@@ -125,9 +129,10 @@ pageRo/
 │       └── frontend-design/     ← Skill de diseño visual
 ├── tsconfig.json                ← Proyecto TS de la app (navegador, `src/` sin los tests)
 ├── tsconfig.test.json           ← Proyecto TS de los tests (`src/tests`, DOM + Node)
-├── tsconfig.node.json           ← Proyecto TS del tooling (`scripts/` + configs de Vite, Bun/Node)
+├── tsconfig.node.json           ← Proyecto TS del tooling (`scripts/` + configs de Vite y Vitest, Bun/Node)
 ├── index.html                   ← Documento único: entry de Vite y toda la metadata SEO (ver "SEO + Social")
 ├── vite.config.ts               ← Vite + React + el plugin de CSS inline (ver "Caché y entrega")
+├── vite.ssr.config.ts           ← Vite SSR: compila `src/entry-server.tsx` a `.prerender/entry-server.mjs` (ver "Prerender")
 ├── opencode.json                ← Overlay local de opencode, **no versionado** (`.gitignore`): solo `instructions` (AGENTS.md + esta documentación). Agentes, modelos y MCP viven en la config global de la máquina
 ├── vercel.json                  ← Headers de caché `immutable` para `/assets` y `/fonts` (ver "Caché y entrega")
 ├── AGENTS.md                    ← Instrucciones para agentes de opencode
@@ -182,7 +187,7 @@ Tres reglas sostienen esto:
 - Header full viewport con **tres fotos reales** de fondo, en lugar del banner ilustrado: `rocio-playa.webp` (de pie, a la izquierda), `rocio-oraculos.webp` (con las cartas en la mano, al centro y más ancha) y `meditacion-playa.webp` (meditando, a la derecha)
 - El responsive recorta el tríptico: 3 columnas desde 900px, 2 en tablet (cartas + meditando) y 1 en mobile (las cartas). Los paneles ocultos son `display: none`, así que su `loading="lazy"` evita descargarlos
 - La foto central es la candidata a LCP: `fetchPriority="high"` y sin lazy; las laterales van con `fetchPriority="low"`
-- **Pero lo que de verdad la hace descubrible es un `<link rel="preload" as="image">` en `index.html`.** La página es una SPA: el `<img>` no existe hasta que se parsea el bundle y React renderiza, así que `fetchPriority` y `loading="eager"` llegan tarde y Lighthouse marca «la solicitud se puede descubrir en el documento inicial» en rojo. Medido en local: sin el preload la foto sale en el request #8 (después del JS), con el preload sale en el #7 (antes).
+- **Pero lo que de verdad la hace descubrible es un `<link rel="preload" as="image">` en `index.html`.** Sin él, en la SPA el `<img>` no existía hasta que se parseaba el bundle y React renderizaba, así que `fetchPriority` y `loading="eager"` llegaban tarde y Lighthouse marcaba «la solicitud se puede descubrir en el documento inicial» en rojo. Medido en local: sin el preload la foto salía en el request #8 (después del JS), con el preload en el #7 (antes). Desde el prerender (ver "Prerender") el `<img>` viaja en `dist/index.html`, así que en producción el scanner HTML ya lo descubre; el preload se queda igual porque `index.html` es el shell, `vite dev` sigue sirviendo el `#root` vacío y no cuesta una request extra (misma URL, un solo fetch).
 - Dos detalles rompen ese preload si cambian: **no lleva `crossorigin`** (a diferencia de las fuentes, que sí lo necesitan; en una imagen cambiaría el modo de la request y el `<img>` la bajaría de nuevo), y su `href` tiene que ser **idéntico** al `src`. El array de fotos vive en `src/data/hero.ts` justamente para que haya una sola fuente de verdad, y `src/tests/lcp.test.tsx` falla si el preload se despega de la foto marcada `priority: true`.
 - Overlay de marca obligatorio, no decorativo: las fotos de playa tienen el cielo quemado y la de las cartas es de clave media. Un `linear-gradient` vertical oscurece arriba y abajo, y un `radial-gradient` evita que el centro se aplane
 - `object-position: 44%` en la foto central para que las dos cartas entren en la columna, que recorta el ancho
@@ -224,6 +229,7 @@ Tres reglas sostienen esto:
 - Fondo: `public/images/abanico-cartas.webp` como marca de agua de cada card vía `::before`, a 32% de opacidad y con un degradado de máscara que lo despeja detrás del título y del pie
 - Texto "Ver cómo es →" al pie de cada card, siempre en `--color-primary-deep` (6.10:1 sobre el fondo de la card, AA); el subrayado aparece en hover desktop
 - Animación stagger via `IntersectionObserver` (delay `index × 120ms`), que se limpia a `0ms` al terminar la entrada: el hover arranca igual en las ocho cards
+- **Sin JavaScript las cards se ven igual:** la card arranca en `opacity: 0` y la revela el observer, así que sin scripting las ocho quedarían invisibles dentro del markup prerenderizado. `@media (scripting: none)` las deja visibles y quietas; los navegadores que ejecutan scripts ignoran ese bloque
 - **Sin eyebrow.** Hasta hace poco llevaba la etiqueta chica «Tarot, limpiezas energéticas y abre caminos» sobre el `h2`; esa frase es ahora el `h1` del Hero, y decirla dos veces en la misma página se leía como un descuido. La sección abre directo con el `h2` y su regla dorada
 
 ### Páginas de servicio
@@ -284,6 +290,32 @@ Tres reglas sostienen esto:
 - Fondo `--color-deep`
 - Arriba del copyright, un `nav` con las cinco secciones en orden de lectura: `#about`, `#reviews`, `#services`, `#sobre-mi` y `#contact`. Es el **único enlazado interno de la home** (las páginas de servicio enlazan entre sí y vuelven al inicio): el CTA del Hero sólo apunta a `#about`, así que sin este nav las otras cuatro anclas no las alcanzaba ningún enlace. Las etiquetas usan las palabras del lector («Cómo empezar», «Testimonios», «Servicios», «Sobre mí», «Contacto»), no los ids
 - Los enlaces heredan el color del footer y sólo pasan a `--color-accent` en hover y foco; ambos estados cumplen AA sobre `--color-deep`. El foco visible es un anillo dorado de 2px con `outline-offset`, porque un solo outline no se distingue sobre el fondo profundo
+
+## Prerender
+
+La home llegaba al navegador con `#root` vacío: el copy y los ocho enlaces a `/servicios/<id>/` los escribía React recién cuando corría el bundle. Un buscador que ejecuta JavaScript lo ve igual, pero un crawler que no lo ejecuta —la mayoría de los de IA no— encontraba una página sin contenido. Las páginas de servicio ya eran HTML plano (ver "Páginas de servicio"); la home era el único hueco.
+
+### Cómo funciona
+
+1. `vite build` hace el build de navegador (`dist/index.html` con el CSS inlineado y `#root` vacío).
+2. `vite build --config vite.ssr.config.ts` compila `src/entry-server.tsx` a `.prerender/entry-server.mjs` (directorio generado, ignorado por git). Ese config no inlinea CSS ni toca `index.html`, y no copia `public/`.
+3. `bun run scripts/prerender.ts` importa ese módulo, llama a `render()` (`renderToString(<StrictMode><App/></StrictMode>)`) y pasa el resultado por `prerenderHtml()` de `scripts/prerender-html.ts`, que escribe el markup dentro de `<div id="root">` en `dist/index.html`.
+4. En el navegador, `src/main.tsx` ve que `#root` ya tiene hijos y llama a `hydrateRoot` en lugar de `createRoot`: adopta el markup y sólo engancha los handlers. `vite dev` sirve el `#root` vacío, así que en desarrollo sigue montando de cero.
+
+Los tres pasos están encadenados en el script `build` de `package.json`. `src/tests/prerender.test.ts` prueba el transform puro y falla si el build deja de encadenar el paso o si `main.tsx` vuelve a montar sobre el markup.
+
+### Dos detalles que rompen la hidratación
+
+- **Los tags de recurso que React iza al inicio de su salida.** React 19 antepone al HTML los `<link rel="preload">` que emite (por ejemplo el de una imagen con `fetchPriority`). Dentro de `#root` serían parte del árbol que el cliente no renderiza. `prerenderHtml()` los saca del markup, los mueve a `<head>` y descarta los que el documento ya declara (`index.html` precarga la foto del LCP por su cuenta): queda un solo preload por recurso.
+- **Los nombres de clase de los CSS Modules.** Si el build SSR y el de navegador produjeran hashes distintos, el cliente re-renderizaría el árbol completo. Como los dos configs cargan el mismo plugin `react()` sobre las mismas fuentes, Vite produce los mismos nombres; verificado sobre un build real: las 76 clases del markup prerenderizado existen en el `<style>` inlineado y en el bundle del cliente.
+
+### Texto que depende de la fecha
+
+El build congela la fecha de compilación en dos lugares: el año del Footer y la edad / años de dedicación en Bio (calculados con `ageOn()` / `yearsOfPracticeOn()`). El cliente los calcula de nuevo al hidratar; en un cambio de año o un cumpleaños el valor del cliente es el correcto, así que esos dos nodos llevan `suppressHydrationWarning` para que React actualice el texto sin reportarlo como un mismatch.
+
+### Costo
+
+El HTML de la home pasa de ~31 kB (8,6 kB gzip) a ~57 kB (15,5 kB gzip) por visita: el CSS inlineado ya viajaba ahí, y el markup suma lo suyo. Como el HTML se revalida en cada request (ver "Caché y entrega"), ese peso no se cachea `immutable`; a cambio, el primer pintado y el LCP no dependen de que corra el bundle, y el `#root` tiene el contenido desde el primer byte.
 
 ## SEO + Social
 
@@ -409,7 +441,7 @@ Tres decisiones sostienen esto:
 
 1. **El loader es `async`.** El sitio eliminó Google Fonts justamente por un tercero en el camino crítico, así que GTM se agrega con `async: true` y es el único script de terceros de la página.
 2. **El evento `gtm.js` se encola antes del loader.** El contenedor engancha ahí su `page_view` de medición mejorada; si el evento no está en `dataLayer` cuando el contenedor arranca, esa vista no se dispara.
-3. **No hay iframe `<noscript>`.** La página es una SPA: sin JavaScript la visitante ve un `#root` vacío. Contar ese hit sería registrar visitas que nunca ocurrieron.
+3. **No hay iframe `<noscript>`.** GTM se instala solo para quien ejecuta JavaScript: el `page_view` del contenedor depende del evento `gtm.js` encolado arriba y los eventos custom salen del bundle, así que un hit por iframe sería una visita que el resto de la medición nunca ve.
 
 `src/tests/gtm.test.ts` es el guard: falla si el id del contenedor cambia, si se agrega un segundo tag de Google —la forma clásica de contar cada pageview dos veces— o si el loader deja de ser `async`.
 
@@ -436,8 +468,8 @@ la app, no una dependencia que se publique.
 
 Los tres son gate real, y cada uno dice qué cubre: la app, los `.ts` de `src/data/` y los `.tsx` de
 componentes junto con `App.tsx` y `src/main.tsx`; los tests, `src/tests` más los módulos de la app que
-importan; y el tooling, `vite.config.ts`, `vitest.config.ts` y los scripts de `scripts/` (los tres:
-el generador OG, el plugin de CSS inline y el generador de páginas de servicio).
+importan; y el tooling, `vite.config.ts`, `vite.ssr.config.ts`, `vitest.config.ts` y los scripts de `scripts/` (los cuatro:
+el generador OG, el plugin de CSS inline, el generador de páginas de servicio y el prerender con su transform).
 
 La primera capa migrada fue `src/data/`: exporta las interfaces `Service`, `Review` y `SocialLink`,
 y `whatsappLink(message?: string): string`. Después se sumaron todos los componentes. Los que tienen

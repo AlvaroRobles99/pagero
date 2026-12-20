@@ -31,7 +31,12 @@ export default function Footer() {
           </a>
         ))}
       </nav>
-      <p>&copy; {year} Sanarse — Todos los derechos reservados.</p>
+      {/* The build prerenders the page, so this year is the build's year. Across
+          a New Year boundary the hydrated year is the visitor's, which is the
+          correct one; the difference is a stale deploy, not a bug. */}
+      <p suppressHydrationWarning>
+        &copy; {year} Sanarse — Todos los derechos reservados.
+      </p>
     </footer>
   )
 }

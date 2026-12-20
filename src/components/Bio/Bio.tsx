@@ -26,7 +26,10 @@ export default function Bio() {
           <div className={styles.body}>
             <p className={styles.eyebrow}>Sobre mí</p>
             <h2>Mi historia</h2>
-            <p className={styles.text}>
+            {/* Prerendered at build time, so these numbers are the build's. On a
+                birthday the hydrated values are the right ones; suppressing the
+                warning keeps a correct update from being reported as a bug. */}
+            <p className={styles.text} suppressHydrationWarning>
               Me llamo Rocío, tengo {age} años y empecé hace {years} años a dedicarme de tiempo completo a las terapias holísticas.
             </p>
             <p className={styles.text}>

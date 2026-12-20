@@ -14,7 +14,7 @@ React 19 • Vite 8 • TypeScript 7 (`bun check`) • CSS Modules • Vitest + 
 |---|---|
 | `bun install` | Instala las dependencias |
 | `bun run dev` | Regenera las páginas de servicio y inicia el servidor de desarrollo (Vite) |
-| `bun run build` | Regenera las páginas de servicio y hace el build de producción |
+| `bun run build` | Regenera las páginas de servicio, hace el build de producción y prerenderiza la home en `dist/index.html` |
 | `bun run preview` | Sirve el build local |
 | `bun run test` | Suite completa (Vitest) |
 | `bun run test:watch` | Suite en modo watch |
@@ -27,14 +27,18 @@ React 19 • Vite 8 • TypeScript 7 (`bun check`) • CSS Modules • Vitest + 
 ```
 src/components/   → Hero, About, Bio, Lotus, Services, Reviews, Faq, Contact,
                     WhatsAppFab y Footer (cada uno con su CSS Module)
+src/entry-server.tsx → renderiza la app a string para el prerender de la home
 src/pages/        → service-page.css para las páginas de servicio generadas
 src/data/         → datos y helpers: servicios, testimonios, WhatsApp, redes,
                     fechas personales, fotos del hero y SITE_ORIGIN
 src/tests/        → una suite por componente + guards de contrato (SEO, copy,
-                    fuentes, caché, LCP, CSS inline y páginas de servicio)
+                    fuentes, caché, LCP, CSS inline, páginas de servicio y
+                    prerender)
 scripts/          → generate-og.ts (imagen de compartir) · service-pages.ts y
                     generate-pages.ts (páginas estáticas por servicio) ·
-                    inline-css.ts (plugin de build)
+                    inline-css.ts (plugin de build) · prerender-html.ts y
+                    prerender.ts (prerender de la home)
+vite.ssr.config.ts → build SSR que consume el prerender
 public/           → fuentes WOFF2, imágenes, favicons, robots.txt, sitemap.xml,
                     site.webmanifest · servicios/ (generado, ignorado por git)
 docs/project.md   → documentación completa
@@ -59,6 +63,7 @@ Cada uno de estos datos vive en un solo lugar. Duplicarlo rompe el sitio en sile
 
 - **Fuentes self-hosted.** Nada de Google Fonts: un stylesheet de terceros bloquea el primer pintado de toda la página. Reemplazar un archivo obliga a **renombrarlo**, porque `/fonts/*` se cachea `immutable` durante un año.
 - **El CSS viaja dentro del HTML.** `scripts/inline-css.ts` lo inyecta en el build; si se desenchufa, vuelve la request que bloquea el render.
+- **La home se prerenderiza.** El build escribe el markup real dentro de `#root` de `dist/index.html` y el navegador lo hidrata; un crawler que no ejecuta JavaScript (la mayoría de los de IA) lee el copy y los ocho enlaces a `/servicios/<id>/`. `prerender.test.ts` falla si el build deja de encadenar el paso o si `main.tsx` vuelve a montar sobre el markup.
 - **El preload del LCP no lleva `crossorigin`.** Con él, el navegador descarga la imagen dos veces.
 - **Copy sin la palabra «trabajo»** ni sus derivados: usá labor, proceso, acompañamiento o sesión. `copy.test.tsx` falla si vuelve.
 - **Sin emojis** en el copy. Los símbolos tipográficos (→, ◀, ▶) son intencionales.

@@ -19,9 +19,10 @@
       container keys its enhanced-measurement page_view on that event and needs
       to find it already there when it initializes.
 
-      There is no <noscript> iframe on purpose. This is a client-rendered SPA:
-      without JavaScript the visitor sees an empty #root, so counting that hit
-      would record visits that never happened.
+      There is no <noscript> iframe on purpose. GTM is installed only for
+      visitors who run JavaScript: the container's page_view is keyed on the
+      gtm.js event pushed above, and its custom events come from the bundle, so
+      an iframe hit would be a visit the rest of the measurement never sees.
 
       src/tests/gtm.test.ts fails if the container id drifts from GTM-K4GX5NLJ,
       if a second Google tag is added (the classic way to count every pageview
