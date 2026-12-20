@@ -13,7 +13,7 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 ## Commands
 
 - `bun run dev` — regenerate the service pages, then start the Vite dev server
-- `bun run build` — regenerate the service pages, then production build
+- `bun run build` — regenerate the service pages, production build, then prerender the home into `dist/index.html`
 - `bun run preview` — preview production build
 - `bun run test` — run all tests (Vitest)
 - `bun run test:watch` — run tests in watch mode
@@ -28,7 +28,9 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `docs/project.md` | Full project documentation |
 | `index.html` | Vite entry HTML |
 | `vite.config.ts` | Vite config |
-| `src/main.tsx` | React entry point |
+| `vite.ssr.config.ts` | Vite SSR build config: compiles `src/entry-server.tsx` to `.prerender/entry-server.mjs` for `scripts/prerender.ts`; does not inline CSS or touch `index.html` |
+| `src/main.tsx` | React entry point; hydrates `#root` when the build already rendered markup into it, mounts from scratch in dev |
+| `src/entry-server.tsx` | SSR entry: `render()` returns `renderToString(<App/>)` for the prerender step; only the SSR build imports it |
 | `src/App.tsx` | Layout — Hero, then About → Reviews → Services → Bio → Preguntas frecuentes → Contact |
 | `src/index.css` | Global reset + CSS variables + the self-hosted `@font-face` blocks |
 | `src/shared.module.css` | Shared styles (btn-primary) |
@@ -49,11 +51,13 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 | `src/data/site.ts` | `SITE_ORIGIN`: the production origin shared by the tests and the service-page generator |
 | `src/lib/useOnScreen.ts` | `useOnScreen()`: reveals an element the first time it enters the viewport; used by the Services cards |
 | `src/lib/analytics.ts` | Custom conversion events, each sent to Vercel `track()` **and** pushed to GTM's `window.dataLayer` for GA4: `trackWhatsAppClick()` names which CTA opened WhatsApp (`about`, `contact`, `fab`, `service-page`, `faq`), `trackHeroCtaClick()` watches the hero's scroll CTA, `trackVideoClick()` records which service's external video was opened |
-| `src/tests/` | Vitest suites, one per component (including `Faq.test.tsx`) + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet, `gtm.test.ts` for the Google Tag Manager container and `service-pages.test.ts` for the generated pages |
+| `src/tests/` | Vitest suites, one per component (including `Faq.test.tsx`) + `seo.test.tsx` for the `index.html` meta, `whatsapp.test.tsx` for the link format, `analytics.test.ts` for the conversion events, `fonts.test.tsx` for font delivery, `deploy.test.tsx` for `vercel.json`, `lcp.test.tsx` for the LCP image preload, `inline-css.test.ts` for the inlined stylesheet, `gtm.test.ts` for the Google Tag Manager container, `service-pages.test.ts` for the generated pages and `prerender.test.ts` for the home's prerender step |
 | `scripts/generate-og.ts` | Builds the 1200×630 share image (inline SVG → PNG via resvg) |
 | `scripts/service-pages.ts` | Builds one plain-HTML page per service (`<title>`, canonical, JSON-LD `Service`, WhatsApp CTA, links to the other seven); inlines `index.css` + `service-page.css`, no React |
 | `scripts/generate-pages.ts` | Writes `public/servicios/<id>/index.html`; runs before `dev` and `build` |
 | `scripts/inline-css.ts` | Vite build plugin: inlines the single stylesheet into the HTML `<style>` and stops emitting the file, so the CSS is not a render-blocking request |
+| `scripts/prerender-html.ts` | Pure transform: writes the rendered markup into the empty `#root` of the built `index.html`, and moves resource tags React hoisted to the top into `<head>` minus the ones the document already declares |
+| `scripts/prerender.ts` | Build step after the SSR build: imports `.prerender/entry-server.mjs`, renders the app and rewrites `dist/index.html` with `prerenderHtml()` |
 | `scripts/fonts/` | Brand TTFs, used only by the OG generator |
 | `public/fonts/` | Self-hosted brand fonts, WOFF2 variable + latin subset (`cormorant-garamond-latin.woff2`, `cormorant-garamond-italic-latin.woff2`, `figtree-latin.woff2`) |
 | `public/images/` | Static assets (`agenda-cuarzos.webp`, `logo.png`, the three hero photographs, `rocio-tarot.webp` for the bio card, generated `og-image.png`) |
@@ -83,6 +87,16 @@ React SPA (Vite + CSS Modules) for "Sanarse", a holistic therapy brand (tarot, e
 - The `h1` names the offer — «Limpiezas energéticas, tarot y abrecaminos» — not the brand. `Sanarse` sits above it as a gold wordmark `<p>`; the brand still signs the hero without owning the only heading. Do not "restore" the brand as the `h1`, and do not repeat the offer elsewhere: `App.test.tsx` fails if that sentence appears twice on the page. The Services section used to carry it as an eyebrow and no longer does. «abrecaminos» is one word on purpose: in a list, «y abre caminos» reads as a verb. The testimonials keep «abre caminos» because they are verbatim quotes.
 - `og-image.png` is generated, not hand-drawn. Change `scripts/generate-og.ts`, then run `bun run generate:og`.
 - The LCP photograph is preloaded from `index.html` (`<link rel="preload" as="image">`). This is a client-rendered SPA, so the `<img>` does not exist until the bundle runs; `fetchpriority` alone is too late and Lighthouse reports the request as undiscoverable. Two rules: the preload carries **no** `crossorigin` (an image preload with it forces a second download), and its `href` must match `LCP_PHOTO.src` from `src/data/hero.ts`. `src/tests/lcp.test.tsx` fails if either drifts.
+
+## Prerender
+
+- **The home ships with its markup written.** `bun run build` runs the browser build, then `vite build --config vite.ssr.config.ts` (compiles `src/entry-server.tsx` to `.prerender/entry-server.mjs`), then `scripts/prerender.ts`, which renders the app to a string and writes it into the empty `#root` of `dist/index.html`. `src/main.tsx` hydrates that markup instead of mounting over it. `vite dev` serves the empty `#root` and still mounts from scratch.
+- **Why:** without it a crawler that does not run JavaScript — most AI crawlers do not — finds `#root` empty: no copy, none of the eight `/servicios/<id>/` links. The service pages were already plain HTML; the home was the gap.
+- **`scripts/prerender-html.ts` owns the transform** and is the tested part: inject into the empty `#root` (fails loudly if it is not empty), and move resource tags React hoisted to the start of its output into `<head>`, minus the ones `index.html` already declares (its own LCP preload). React 19 hoists `fetchPriority` image preloads to the top of the string; left inside `#root` they break hydration.
+- **CSS-module class names must match between the two builds** (`_hero_f0mbo_1` in the SSR output must be the client bundle's name or hydration re-renders the tree). Vite hashes them deterministically per module, so it holds as long as both configs load the same `react()` plugin and the same source; verified on a build: all 76 classes in the prerendered markup exist in the inlined `<style>` and in the client bundle.
+- **Time-derived text carries `suppressHydrationWarning`** (the Footer year and Bio's age/years): the build freezes the build date, the client computes the current one. On a New Year or a birthday the client value is the correct one, and the warning would report that correct update as a mismatch.
+- **Static docs (`index.html`, `seo.test.tsx`, `lcp.test.tsx`) read the source document, not the prerendered one** — they are unchanged by design. `src/tests/prerender.test.ts` covers the transform and the build wiring. Cost on the home: `dist/index.html` goes from ~31 kB (8.6 kB gzip) to ~57 kB (15.5 kB gzip) per visit, since the HTML is revalidated on every request.
+- **The no-JavaScript view is the prerendered markup plus CSS.** Nothing runs to reveal content, so `Services.module.css` carries `@media (scripting: none) { .card { opacity: 1; transform: none } }`: the cards start hidden and the observer is what would show them, so without that block the eight service links would sit at opacity 0 in the prerendered document. Everything else renders without effects: the Hero's `fadeInUp` and Contact's `levitate` are plain CSS animations.
 
 ## MCP
 

@@ -76,6 +76,20 @@
   transform: translateY(0);
 }
 
+/*
+ * Without scripting there is no IntersectionObserver, so nothing would ever
+ * add .cardVisible and all eight service links would sit at opacity 0: the
+ * prerendered markup is in the document, but a visitor without JavaScript
+ * (and a screenshot-based AI agent) sees an empty grid. With scripting off the
+ * cards ship visible and still. Browsers that do run scripts ignore this block.
+ */
+@media (scripting: none) {
+  .card {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .card:active {
   transform: scale(0.98);
 }
