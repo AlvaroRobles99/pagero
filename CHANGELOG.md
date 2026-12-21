@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.7.0](https://github.com/AlvaroRobles99/pagero/compare/v1.6.0...v1.7.0) (2026-12-20)
+
+
+### Features
+
+* **analytics:** forward conversion events to the GTM dataLayer ([4ddeadd](https://github.com/AlvaroRobles99/pagero/commit/4ddeaddcbcdd018a0c974386423b35fbf9b7b7e9))
+* **faq:** add frequently asked questions with a soft WhatsApp CTA ([0eccff0](https://github.com/AlvaroRobles99/pagero/commit/0eccff0504500d6d2317a3a3371aaaa87e0f7ad3))
+* **hero:** add the outcome line under the tagline ([b939623](https://github.com/AlvaroRobles99/pagero/commit/b939623fd16e284b81dc0db6f070cea4c893031a))
+* **marketing:** add the FAQ section, dataLayer events and the hero outcome line ([17a4b1e](https://github.com/AlvaroRobles99/pagero/commit/17a4b1ee1f06b3b5f71e1bad6bd25d7206270f8a))
+* **prerender:** render the home into dist/index.html at build time ([a69b6dc](https://github.com/AlvaroRobles99/pagero/commit/a69b6dcff14322ba53279c136775d415b936fe54))
+* **prerender:** render the home into dist/index.html at build time ([1115656](https://github.com/AlvaroRobles99/pagero/commit/1115656ca19ac62155f952a14e4fcd3222611c01))
+* **servicios:** add a static SEO page for every service ([174a72c](https://github.com/AlvaroRobles99/pagero/commit/174a72ca7241cef9b579b7bf74c2b211c2aa86c8))
+* **servicios:** generate a static page for every service ([2d9feb2](https://github.com/AlvaroRobles99/pagero/commit/2d9feb2fdec5c61588d982256aadf8b59c5a8ace))
+* **servicios:** link home cards to the service pages and list them in the sitemap ([140911b](https://github.com/AlvaroRobles99/pagero/commit/140911b5003bb9bdbc6c1d56a259844959e32810))
+
 ## [1.6.0](https://github.com/AlvaroRobles99/pagero/compare/v1.5.0...v1.6.0) (2026-12-14)
 
 
